@@ -13,6 +13,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border:0;border-radius:14px;background:light-dark(#c3c6ce,#3d424d);cursor:pointer;transition:background .15s}
+input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+input[type=checkbox]:checked{background:var(--acc)}
+input[type=checkbox]:checked::before{transform:translateX(18px)}
+input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.con input[type=checkbox]{background:#474c59}.con input[type=checkbox]:checked{background:#f06292}
 html{scroll-padding-top:84px;overflow-y:scroll;scrollbar-gutter:stable}
 #vTest,#vGen,#vHist{min-height:calc(100vh - 65px);padding-top:clamp(28px,4vw,56px)}
 @media(max-width:719px){#vTest,#vGen,#vHist{min-height:calc(100vh - 57px)}html{scroll-padding-top:72px}}
@@ -165,7 +171,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .leg span{display:inline-flex;align-items:center;gap:8px}
 .leg svg{width:28px;height:14px;flex:none;display:block}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
-.tog2 input{width:20px;height:20px;accent-color:var(--acc)}
 .scroll{overflow-x:auto}
 .cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cort th,.cort td{padding:6px 7px;text-align:end;border-bottom:1px solid var(--line);font-weight:400}
@@ -271,7 +276,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
      </div>
      <div id="ownCtl">
      <p class="note">Tap a point on the chart to retest that tone.</p>
-     <label class="tog2"><input type="checkbox" id="shAge" checked> Include age group and sex in the share link</label>
+     <label class="tog2"><input type="checkbox" role="switch" id="shAge" checked> Include age group and sex in the share link</label>
      <div class="row"><button id="share">Copy share link</button><button id="copy">Copy as text</button><button id="again" class="pri">Test again</button></div>
      <input id="shUrl" readonly hidden aria-label="Share link">
      <p class="note" id="copied" aria-live="polite"></p>
@@ -285,7 +290,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <svg id="ag" role="img" aria-label="Audiogram: hearing level by frequency for each ear, with the level corrections applied at each frequency"></svg>
     <div class="leg" id="agLeg"></div>
     <div class="pop" id="pop" hidden role="dialog" aria-label="Retest this tone"><p id="popT"></p><div class="row"><button id="popGo" class="pri">Retest this tone</button><button id="popX">Close</button></div></div>
-    <label class="tog2"><input type="checkbox" id="showCor" checked> Show level corrections</label>
+    <label class="tog2"><input type="checkbox" role="switch" id="showCor" checked> Show level corrections</label>
     <div class="scroll" id="corWrap"><table class="cort" id="cort"></table></div>
     <p class="note" id="corNote" style="margin-top:6px"></p>
     <figcaption>Right ear: red circles. Left ear: blue crosses. Both ears (speakers): black squares. Lower means a louder tone was needed; an arrow means no response at the highest safe level. Correction lines use the same scale: lower means more level was added, relative to 1 kHz. Shaded columns are frequencies this device cannot play loudly enough, so they are skipped. With an age entered, the teal band shows the middle 8 in 10 people of that age and sex, and its line is the median (ISO 7029 medians; the spread is approximate).</figcaption>
@@ -299,8 +304,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .gg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:880px){.gg{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.2vw,24px)}
-.rtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.freq{font-size:clamp(48px,7vw,72px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.rtop{display:grid;gap:4px;white-space:nowrap}
+.freq{font-size:clamp(40px,4.6vw,60px);font-weight:700;line-height:1;letter-spacing:-.02em}
 .phb{font-size:clamp(20px,2.4vw,28px);font-weight:500;color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
 .stats div{border-top:1px solid var(--line);padding-top:8px}
@@ -317,10 +322,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .gen .seg span{border-color:var(--line)}
 .gen .seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
-.tog input{width:20px;height:20px;accent-color:var(--acc)}
-.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pre button{min-height:36px;padding:0 11px;font-size:14px;border-color:var(--line)}
-.rd{font-size:15px}
+.pre{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:520px){.pre{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pre button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
+.rd{font-size:15px;min-height:3.3em}
+.rd p{margin:0}
+.rd p.off{visibility:hidden}
 #cv{display:block;width:100%}
 .lim{color:var(--acc);font-weight:600}
 </style>
@@ -332,7 +339,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
    <div class="panel">
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
     <div class="stats" id="stats"></div>
-    <div class="rd" id="rd"></div>
+    <div class="rd" id="rd"><p class="lim off" id="limN">Limited by the output ceiling at this frequency.</p><p class="note off" id="isoN">ISO 226 has no data above 12.5 kHz, so the 12.5 kHz value is used.</p></div>
     <label class="lab" for="fR">Frequency</label>
     <input type="range" id="fR" min="0" max="1000" step="1" value="500">
     <div class="row"><input type="number" id="fN" min="20" max="16000" step="1" value="1000" aria-label="Frequency in hertz"><span class="note">Hz, 20 to 16,000</span></div>
@@ -344,8 +351,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
      <label><input type="radio" name="gEar" value="B" checked><span>Both</span></label>
      <label><input type="radio" name="gEar" value="R"><span>Right</span></label>
     </fieldset>
-    <label class="tog"><input type="checkbox" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
-    <label class="tog"><input type="checkbox" id="cDev" checked> Device correction</label>
+    <label class="tog"><input type="checkbox" role="switch" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
+    <label class="tog"><input type="checkbox" role="switch" id="cDev" checked> Device correction</label>
     <div class="row" style="margin-top:12px"><button id="gPlay" class="pri">Play</button><button id="gSweep">Sweep 20 Hz to 16 kHz</button></div>
    </div>
    <figure style="margin:0">
@@ -991,13 +998,13 @@ function genDb(f){
  return {db:target+REF+devGain,isoGain,devGain};
 }
 function updGen(){
- $('fBig').textContent=(gf>=1000?(gf/1000).toFixed(gf>=10000?1:2).replace(/\.?0+$/,'')+' kHz':gf+' Hz');
+ {const k=(gf/1000).toFixed(gf>=10000?1:2);$('fBig').textContent=gf>=1000?(sweepRaf?k:k.replace(/\.?0+$/,''))+' kHz':gf+' Hz'}
  $('phV').textContent=$('ph').value;
  const {db,isoGain,devGain}=genDb(gf);const lim=db>CEIL;
  const sg=v=>(v>=0?'+':'')+v.toFixed(1);
  $('phB').textContent=$('ph').value+' phon';
  $('stats').innerHTML=[['Equal loudness',sg(isoGain)+' dB'],['Device',sg(devGain)+' dB'],['Output',Math.min(db,CEIL).toFixed(1)+' dBFS']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
- $('rd').innerHTML=(lim?'<span class="lim">Limited by the output ceiling at this frequency.</span>':'')+(gf>12500&&$('cIso').checked?'<span class="note"> ISO 226 has no data above 12.5 kHz, so the 12.5 kHz value is used.</span>':'');
+ $('limN').classList.toggle('off',!lim);$('isoN').classList.toggle('off',!(gf>12500&&$('cIso').checked));
  if(gen){gen.o.frequency.setTargetAtTime(gf,ctx.currentTime,.015);gen.g.gain.setTargetAtTime(amp(db),ctx.currentTime,.03)}
  drawCurve();
 }
