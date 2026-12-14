@@ -74,6 +74,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .dlist button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:56px;padding:10px 48px 10px 14px;border:1.5px solid #353944;border-radius:14px;text-align:left;font-weight:400;line-height:1.3}
 .dlist button:hover{border-color:#5a6070}
 .dlist b{font-size:16px;font-weight:600}
+.dlist .upcard{border-style:dashed}
+.linkbtn{border:0;min-height:36px;padding:0;color:#f06292;font-weight:600;justify-self:start}
+.uppanel{margin-top:12px;padding:14px;border:1.5px solid #353944;border-radius:14px}
+.uppanel h4{margin:0 0 6px;font-size:16px}
+.uppanel input[type=text]{width:100%;min-height:44px;border-radius:12px;background:#262932;color:#f1f2f5;border:1.5px solid #474c59;padding:0 12px}
+.uppanel .seg>.segrow{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.upsvg{display:block;width:100%;height:140px;margin:6px 0}
 .dlist small{font-size:13px;color:#a8aeb9}
 .dlist button::after{content:"";position:absolute;right:14px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid #474c59;box-sizing:border-box}
 .dlist button[aria-checked=true]{border-color:#f06292;background:#2a1620}
@@ -240,7 +247,24 @@ button:disabled{opacity:.4;cursor:not-allowed}
      <p class="lab" id="profLab">Device profile</p>
      <select id="prof" hidden aria-hidden="true" tabindex="-1"></select>
      <div id="devPick"><div class="dgrp" id="dgrp" aria-label="Device type"></div>
-     <div class="dlist" id="dlist" role="radiogroup" aria-labelledby="profLab"></div></div>
+     <div class="dlist" id="dlist" role="radiogroup" aria-labelledby="profLab"></div>
+     <input type="file" id="frFile" accept=".csv,.txt,.frd,text/csv,text/plain" hidden>
+     <div class="uppanel" id="upPanel" hidden>
+      <h4>New device from a measurement</h4>
+      <p class="note" id="upInfo"></p>
+      <label class="lab" for="upName">Name</label>
+      <input type="text" id="upName" maxlength="60" autocomplete="off">
+      <fieldset class="seg" style="margin-top:12px"><legend>Device type</legend><div class="segrow">
+       <label><input type="radio" name="upK" value="head" checked><span>Headphones</span></label>
+       <label><input type="radio" name="upK" value="ear"><span>Earbuds</span></label>
+       <label><input type="radio" name="upK" value="spk"><span>Speakers</span></label></div></fieldset>
+      <fieldset class="seg"><legend>What the file contains</legend><div class="segrow cards">
+       <label><input type="radio" name="upM" value="raw"><span><b>Raw headphone measurement</b><small>Taken on a dummy head. The app removes the ear’s own response.</small></span></label>
+       <label><input type="radio" name="upM" value="asis"><span><b>Use the curve as it is</b><small>Speaker measurements, or files already compared with a target</small></span></label></div></fieldset>
+      <svg id="upSvg" class="upsvg" role="img" aria-label="Preview of the device response"></svg>
+      <p class="note" id="upErr" aria-live="polite"></p>
+      <div class="row"><button type="button" id="upSave" class="pri">Save device</button><button type="button" id="upCancel">Cancel</button></div>
+     </div></div>
      <p class="note" id="profNote"></p>
      <div id="hfp" class="flag" hidden>This looks like a Bluetooth headset in hands-free (call) mode. That mode cuts sound above about 4 to 8 kHz, so high-frequency results would be wrong. Close any app using the microphone, or choose the stereo output.</div>
      <div class="row" style="margin-top:14px"><button id="useDev" class="pri">Use this device</button></div>
@@ -341,8 +365,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </header>
 
 <style>
-.gen{background:var(--soft)}
-.gg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.gen .con{--bg:light-dark(#17191e,#1c1f26);--ink:#f1f2f5;--mut:#a8aeb9;--line:#353944;--soft:#22252d}
+@media(min-width:881px){.gen .con{position:static}}
+.con .phinfo summary,.con .rd,.con .linkbtn{color:#f06292}
+.gen .gdev{background:transparent;border:1.5px solid #353944}
+.gg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:880px){.gg{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.2vw,24px)}
 .rtop{display:grid;gap:4px;white-space:nowrap}
@@ -397,7 +424,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <h1>Tone Generator</h1>
   <p class="lede">Play any frequency at a loudness you choose, in phons. With both corrections on, every frequency should sound about equally loud.</p>
   <div class="gg">
-   <div class="panel">
+   <div class="panel con">
     <div class="devrow"><div><span class="note">Device</span><b id="gDevName">Not chosen</b><small id="gDevEx"></small></div><button type="button" id="gDevBtn" class="chip" aria-expanded="false" aria-controls="gDevSlot">Change</button></div>
     <div class="gdev" id="gDevSlot" hidden></div>
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
@@ -426,7 +453,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <label class="tog"><input type="checkbox" role="switch" id="cDev" checked> Device correction</label>
     <div class="gbtns"><button id="gPlay" class="pri ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play</span></button><button id="gSweep" class="ib" aria-label="Sweep 20 Hz to 16 kHz"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3v10l6.6-5zM8.2 3v10l6.6-5z"/></svg><span>Sweep</span></button></div>
    </div>
-   <figure style="margin:0">
+   <figure class="fig" style="margin:0">
     <svg id="cv" role="img" aria-label="Level corrections across frequency"></svg>
     <figcaption class="note" id="cvCap">Level added at each frequency, relative to 1 kHz.</figcaption>
    </figure>
@@ -495,6 +522,11 @@ const thr=f=>interp(F,TF,f);
 
 /* Device profiles: deviation from a neutral target, dB */
 const DF=[31.5,63,125,250,500,1000,2000,3000,4000,6000,8000,10000,12500,16000];
+/* 1/6-octave grid, 20 Hz to 20 kHz, for measured curves */
+const FRG=[...Array(60)].map((_,i)=>+(20*2**(i/6)).toFixed(1)).concat(20000);
+/* Diffuse-field response of the GRAS KEMAR ear simulator (AutoEQ target, MIT licence), 0 dB at 1 kHz.
+   Raw headphone measurements minus this give the deviation from neutral. */
+const DFK=[-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.8,-3.8,-4,-3.8,-3.7,-4,-3.9,-3.8,-4,-3.6,-3.5,-3.2,-2.9,-2.6,-2.2,-1.7,-1.3,-1,-0.6,-0.3,-0.3,0.1,0.7,1.4,2.3,4.1,6.3,8.1,9.9,11.2,11.4,10.9,10.3,9.2,7.8,6.7,5.8,4.9,3.7,5.6,4.8,2.5,1.5,0.8,-1.3,-2.9,-4.4,-5];
 const P=[
  {id:'flat',g:'Other',k:'head',n:'Neutral or unknown (no correction)',r:[0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
  {id:'studio',g:'Headphones',k:'head',n:'Open-back studio (HD 600, DT 990 and similar)',r:[-6,-3,-2,-1,0,0,1,2,0,-2,-1,-3,-5,-9]},
@@ -511,14 +543,22 @@ const P=[
  {id:'phone',g:'Speakers',k:'spk',n:'Phone or tablet speaker',r:[-50,-40,-30,-20,-9,0,3,2,0,-3,-6,-10,-15,-25]},
  {id:'desk',g:'Speakers',k:'spk',n:'Desktop speakers or studio monitors',r:[-15,-6,-3,-1,0,0,0,0,0,-1,-2,-3,-4,-8]},
  {id:'bt',g:'Speakers',k:'spk',n:'Portable Bluetooth speaker',r:[-35,-22,-12,-5,-1,0,1,0,-1,-3,-5,-8,-12,-20]},
- {id:'tv',g:'Speakers',k:'spk',n:'TV or monitor speakers (HDMI)',r:[-35,-22,-10,-5,-2,0,1,0,-2,-4,-6,-9,-12,-20]}
+ {id:'tv',g:'Speakers',k:'spk',n:'TV or monitor speakers (HDMI)',r:[-35,-22,-10,-5,-2,0,1,0,-2,-4,-6,-9,-12,-20]},
+ {id:'dt990pro',g:'Headphones',k:'head',n:'Beyerdynamic DT 990 Pro (measured by oratory1990)',f:FRG,r:[1.5,2.1,2.8,3.6,4.2,4.8,5.4,5.8,6.1,6.4,6.5,6.5,6.5,6.3,6.4,6.7,6.3,6,5.9,5.3,4.7,4.3,3.4,2.7,2,1.1,0.7,0.3,-0.6,-1.1,-1.5,-1.7,-1.4,-0.5,0,0,0.1,-0.2,-1.3,-2.5,-3,-3.2,-2.9,-1.9,-1.5,-1,0.3,1.2,2.9,6.3,4.8,1.9,4.1,-1.5,1.2,3.6,5.9,-0.6,4.7,4.2,1.2],src:'Measured by oratory1990 (via AutoEQ, MIT licence), compared with diffuse field.'}
 ];
 const byId=id=>P.find(p=>p.id===id);
+const NBUILT=P.length;
+const devOf=(p,f)=>interp(p.f||DF,p.r,f);
+/* Custom devices from uploaded measurements, kept in this browser */
+let customs=[];try{customs=JSON.parse(localStorage.getItem('htt1d')||'[]')||[]}catch(e){customs=[]}
+for(const c of customs)P.push({id:c.id,g:'Other',k:c.k,n:c.n+' (uploaded measurement)',f:c.f,r:c.r,custom:1});
+function saveCustoms(){try{localStorage.setItem('htt1d',JSON.stringify(customs))}catch(e){}}
 const RULES=[
  [/airpods pro/i,'airpodspro'],[/airpods max/i,'airpodsmax'],[/airpods/i,'airpods'],
  [/wh-?1000|bose|quietcomfort|\bqc ?\d|momentum|px[78]|xm[3-6]/i,'anc'],
  [/wf-?1000|galaxy buds|pixel buds|jabra|buds|studio buds|powerbeats|earbud|soundcore|liberty|\biem\b/i,'sealed'],
  [/beats/i,'beats'],
+ [/dt ?990/i,'dt990pro'],
  [/\bhd ?[4-8]\d0|\bdt ?[789]\d0|\bk ?7\d\d|ath-?m\d|hifiman|sundara|\bsr\d{2,3}/i,'studio'],
  [/macbook.*speaker|speaker.*macbook/i,'macbook'],
  [/iphone|ipad|phone speaker|earpiece/i,'phone'],
@@ -534,7 +574,7 @@ try{hist=JSON.parse(localStorage.getItem('htt1h')||'[]')||[]}catch(e){hist=[]}
 function saveHist(){try{localStorage.setItem('htt1h',JSON.stringify(hist))}catch(e){}}
 let ctx=null,merger=null,results=null,stopped=false,paused=false,resumeFn=null,cur=null,abortFn=null,refNode=null,gen=null,sweepRaf=0;
 const prof=()=>byId(S.profile)||P[0];
-const dev=f=>interp(DF,prof().r,f);
+const dev=f=>devOf(prof(),f);
 const isSpk=()=>prof().k==='spk';
 
 try{const s=JSON.parse(localStorage.getItem('htt1')||'{}');if(s.profile&&byId(s.profile))S.saved=s.profile;if(s.results)results=s.results;if(s.age)S.age=+s.age;if(s.sex)S.sex=s.sex}catch(e){}
@@ -601,17 +641,70 @@ const DGS=['Headphones','Earbuds','Speakers','Other'];
 function renderDev(){
  $('dgrp').innerHTML=DGS.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===dg}">${g}</button>`).join('');
  $('dlist').innerHTML=P.filter(p=>p.g===dg).map(p=>{const m=p.n.match(/^(.*?)\s*\((.*)\)$/),t=m?m[1]:p.n,e=m?m[2]:'',on=p.id===S.profile;
-  return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on||(!S.profile||byId(S.profile).g!==dg)&&p===P.find(q=>q.g===dg)?0:-1}" data-id="${p.id}"><b>${esc(t)}</b>${e?`<small>${esc(e)}</small>`:''}</button>`}).join('');
+  return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on||(!S.profile||byId(S.profile).g!==dg)&&p===P.find(q=>q.g===dg)?0:-1}" data-id="${p.id}"><b>${esc(t)}</b>${e?`<small>${esc(e)}</small>`:''}</button>`}).join('')
+  +(dg==='Other'?`<button type="button" class="upcard" id="upBtn"><b>Upload a measurement</b><small>CSV or TXT with frequency and dB, e.g. from AutoEQ or REW</small></button>`+(byId(S.profile)&&byId(S.profile).custom?`<button type="button" class="linkbtn" id="upDel">Remove ${esc(byId(S.profile).n.replace(/ \(uploaded measurement\)$/,''))}</button>`:''):'');
 }
 $('dgrp').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;dg=b.dataset.g;renderDev()});
-$('dlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;S.conf='user';setProfile(b.dataset.id);const f=$('dlist').querySelector(`[data-id="${b.dataset.id}"]`);if(f)f.focus()});
-$('dlist').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const bs=[...$('dlist').querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:bs.length-1))%bs.length];if(n){S.conf='user';setProfile(n.dataset.id);const f=$('dlist').querySelector(`[data-id="${n.dataset.id}"]`);if(f)f.focus()}});
+$('dlist').addEventListener('click',e=>{if(e.target.closest('#upBtn')){$('frFile').click();return}if(e.target.closest('#upDel')){delCustom(S.profile);return}const b=e.target.closest('button[data-id]');if(!b)return;S.conf='user';setProfile(b.dataset.id);const f=$('dlist').querySelector(`[data-id="${b.dataset.id}"]`);if(f)f.focus()});
+$('dlist').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const bs=[...$('dlist').querySelectorAll('button[data-id]')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:bs.length-1))%bs.length];if(n){S.conf='user';setProfile(n.dataset.id);const f=$('dlist').querySelector(`[data-id="${n.dataset.id}"]`);if(f)f.focus()}});
+/* Uploaded frequency response: frequency (Hz) and level (dB) columns; AutoEQ result files use the error column */
+let upData=null;
+function parseFR(text){
+ let hdr=null,col=1,rows=[];
+ for(const ln of text.split(/\r?\n/)){const t=ln.trim();if(!t||/^[*#;\/"]/.test(t))continue;
+  const parts=t.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
+  if(isNaN(nums[0])||isNaN(nums[1])){if(!hdr&&!rows.length){hdr=parts.map(x=>x.toLowerCase());const k=['error_smoothed','error'].map(n=>hdr.indexOf(n)).find(i=>i>0);col=k>0?k:Math.max(1,['raw','spl','db','magnitude','smoothed'].map(n=>hdr.indexOf(n)).find(i=>i>0)||1)}continue}
+  if(nums.length>col&&nums[0]>0&&isFinite(nums[col]))rows.push([nums[0],nums[col]])}
+ rows.sort((a,b)=>a[0]-b[0]);
+ return {rows,rel:!!hdr&&(hdr[col]==='error_smoothed'||hdr[col]==='error')};
+}
+function shapeFR(rows,raw){
+ const fs=rows.map(r=>r[0]),vs=rows.map(r=>r[1]);
+ const sm=fc=>{const lo=fc*2**(-1/12),hi=fc*2**(1/12);let a=0,n=0;for(let i=0;i<fs.length;i++)if(fs[i]>=lo&&fs[i]<=hi){a+=vs[i];n++}return n?a/n:interp(fs,vs,fc)};
+ let r=FRG.map(sm);if(raw)r=r.map((v,i)=>v-DFK[i]);
+ const ref=interp(FRG,r,1000);return r.map(v=>Math.round((v-ref)*10)/10);
+}
+function upPreview(){
+ if(!upData)return;const raw=document.querySelector('input[name=upM]:checked').value==='raw',r=shapeFR(upData.rows,raw),svg=$('upSvg');
+ const W=svg.clientWidth||300,H=140,x=f=>8+Math.log(f/20)/Math.log(1000)*(W-16),lim=Math.max(15,Math.ceil(Math.max(...r.map(Math.abs))/5)*5),y=v=>H/2-v/lim*(H/2-10);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="#474c59"/>`+[[100,'100'],[1000,'1k'],[10000,'10k']].map(([f,t])=>`<line x1="${x(f)}" x2="${x(f)}" y1="6" y2="${H-18}" stroke="#2f333d"/><text x="${x(f)}" y="${H-4}" text-anchor="middle" font-size="12" fill="#a8aeb9">${t}</text>`).join('')
+  +`<text x="10" y="16" font-size="12" fill="#a8aeb9">+${lim} dB</text><polyline fill="none" stroke="#f06292" stroke-width="2.2" points="${FRG.map((f,i)=>x(f).toFixed(1)+','+y(r[i]).toFixed(1)).join(' ')}"/>`;
+}
+$('frFile').addEventListener('change',async()=>{
+ const f=$('frFile').files[0];$('frFile').value='';if(!f)return;
+ let text='';try{text=await f.text()}catch(e){}
+ const d=parseFR(text),span=d.rows.length?[d.rows[0][0],d.rows[d.rows.length-1][0]]:[0,0];
+ $('upPanel').hidden=false;$('upErr').textContent='';
+ if(d.rows.length<10||span[0]>200||span[1]<8000){upData=null;$('upInfo').textContent='';$('upSvg').innerHTML='';$('upErr').textContent='Could not read a frequency response from '+f.name+'. The file needs at least two columns, frequency in Hz and level in dB, covering about 200 Hz to 8 kHz or more.';$('upSave').disabled=true;return}
+ upData=d;$('upSave').disabled=false;
+ $('upName').value=f.name.replace(/\.[^.]+$/,'').slice(0,60);
+ $('upInfo').textContent=d.rows.length+' points from '+Math.round(span[0])+' Hz to '+(span[1]>=1000?(span[1]/1000).toFixed(1)+' kHz':Math.round(span[1])+' Hz')+(d.rel?'. AutoEQ result file: using its smoothed error column.':'.');
+ const kind=document.querySelector('input[name=upK]:checked').value;
+ document.querySelector(`input[name=upM][value="${d.rel||kind==='spk'?'asis':'raw'}"]`).checked=true;
+ upPreview();$('upName').focus();
+});
+document.querySelectorAll('input[name=upM]').forEach(r=>r.addEventListener('change',upPreview));
+document.querySelectorAll('input[name=upK]').forEach(r=>r.addEventListener('change',()=>{if(r.value==='spk'&&upData&&!upData.rel){document.querySelector('input[name=upM][value=asis]').checked=true;upPreview()}}));
+$('upCancel').addEventListener('click',()=>{upData=null;$('upPanel').hidden=true});
+$('upSave').addEventListener('click',()=>{
+ if(!upData)return;const name=($('upName').value.trim()||'My device').slice(0,60),k=document.querySelector('input[name=upK]:checked').value,raw=document.querySelector('input[name=upM]:checked').value==='raw';
+ const id='c'+Date.now().toString(36),r=shapeFR(upData.rows,raw);
+ customs.push({id,n:name,k,f:FRG,r});saveCustoms();
+ P.push({id,g:'Other',k,n:name+' (uploaded measurement)',f:FRG,r,custom:1});
+ upData=null;$('upPanel').hidden=true;S.conf='user';setProfile(id);
+});
+function delCustom(id){
+ const p=byId(id);if(!p||!p.custom)return;
+ const b=$('upDel');if(b&&!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to remove '+p.n.replace(/ \(uploaded measurement\)$/,'');return}
+ customs=customs.filter(c=>c.id!==id);saveCustoms();P.splice(P.indexOf(p),1);setProfile('');
+}
 function setProfile(id){
  S.profile=id;sel.value=id;
  {const p0=byId(id);if(p0)dg=p0.g;renderDev()}
  $('useDev').disabled=!id;
  const p=byId(id);
- $('profNote').textContent=!p?'Choose the closest match. Its correction curve appears on the Tone Generator tab.':p.k==='spk'?'Speakers: both ears are tested together and the room adds its own colour.':S.saved===id&&S.conf==='none'?'Remembered from your last visit.':'';
+ $('profNote').textContent=p&&p.src?p.src:p&&p.custom?'Uploaded measurement, stored only in this browser.':!p?'Choose the closest match. Its correction curve appears on the Tone Generator tab.':p.k==='spk'?'Speakers: both ears are tested together and the room adds its own colour.':S.saved===id&&S.conf==='none'?'Remembered from your last visit.':'';
  save();drawCurve();updGen();drawAg();
 }
 sel.addEventListener('change',()=>{S.conf='user';setProfile(sel.value)});
@@ -852,7 +945,7 @@ function drawAg(){
   lab.push(['Typical range, age '+ageTxt(),'age']);
  }
  if(cor){
-  const pr=ap(),hp=hasP(),dv=f=>hp?-interp(DF,pr.r,f):0,cw=Math.max(14,iw*.035);
+  const pr=ap(),hp=hasP(),dv=f=>hp?-devOf(pr,f):0,cw=Math.max(14,iw*.035);
   if(AGF.some(f=>dv(f)>MAXBOOST))lab.push(['Not playable on this device','skip']);
   AGF.filter(f=>dv(f)>MAXBOOST).forEach(f=>s+=`<rect x="${x(f)-cw/2}" y="${m.t}" width="${cw}" height="${ih}" fill="var(--acc)" opacity=".13"/>`);
   const iso=f=>thr(f)-thr(1000),tot=f=>iso(f)+dv(f);
@@ -886,7 +979,7 @@ function drawAg(){
 }
 function corTable(){
  const on=$('showCor').checked;$('corWrap').hidden=!on;$('corNote').hidden=!on;if(!on)return;
- const pr=ap(),hp=hasP(),dv=f=>hp?-interp(DF,pr.r,f):0;
+ const pr=ap(),hp=hasP(),dv=f=>hp?-devOf(pr,f):0;
  const sg=v=>(v>=0?'+':'')+Math.round(v);
  const row=(h,fn)=>`<tr><th scope="row">${h}</th>${AGF.map(f=>`<td>${fn(f)}</td>`).join('')}</tr>`;
  $('cort').innerHTML=`<thead><tr><th>dB added</th>${AGF.map(f=>`<th>${fS(f)}</th>`).join('')}</tr></thead><tbody>`
@@ -961,17 +1054,18 @@ function encode(R,age,sex){
  let c='';for(const e of ['R','L','B'])for(const f of AGF){const v=R[e]&&R[e][f];c+=B62[v?(v.nr?22:1)+Math.round((Math.max(-10,Math.min(90,v.v))+10)/5):0]}
  const pid=R.pid||(P.find(p=>p.n===R.profile)||P[0]).id;
  const g=age?Math.min(95,Math.floor(age/5)*5):0;
- return 'hr1-'+B62[Math.max(0,P.findIndex(p=>p.id===pid))]+(g?sex||'x':'x')+String(g).padStart(2,'0')+c;
+ const pi=P.findIndex(p=>p.id===pid);
+ return 'hr1-'+B62[pi>=0&&pi<NBUILT?pi:0]+(g?sex||'x':'x')+String(g).padStart(2,'0')+c;
 }
 function recordHist(){
  if(!results||!earsIn().length)return;
  let h=results.hid&&hist.find(x=>x.id===results.hid);
  if(!h){h={id:Date.now().toString(36),t:Date.now()};results.hid=h.id;hist.unshift(h)}
- h.code=encode(results,S.age,S.sex);h.sleep=results.sleep||'';saveHist();
+ h.code=encode(results,S.age,S.sex);h.sleep=results.sleep||'';h.dev=results.profile;saveHist();
 }
 function decode(h){
  const m=/^hr1-([0-9a-zA-Z])([fmx])(\d\d)([0-9a-zA-Z]{33})$/.exec(h);if(!m)return null;
- const p=P[B62.indexOf(m[1])];if(!p)return null;
+ let p=P[B62.indexOf(m[1])];if(!p)return null;if(p.custom)p=P[0];
  const g=+m[3],d={pid:p.id,sex:m[2],ag:g,age:g?g+2:0,R:{},L:{},B:{}};
  let i=0;for(const e of ['R','L','B'])for(const f of AGF){const k=B62.indexOf(m[4][i++]);if(k>42)return null;if(k)d[e][f]=k>=22?{nr:1,v:(k-22)*5-10}:{v:(k-1)*5-10}}
  return d;
@@ -1027,7 +1121,7 @@ function renderHist(){
  $('hlist').innerHTML=items.map(({h,d},i)=>{
   const es=earsOf(d);
   return `<article class="hc"><h3>${esc(h.t?fmtDate(h.t):h.label||'Earlier Test')}</h3>
-  <p class="meta">${esc(byId(d.pid).n)}${d.ag?esc(', age '+d.ag+' to '+(d.ag+4)):''}${esc(sexTxt(d.sex))}${h.sleep?', slept '+SLP[h.sleep]:''}${h.id===(results&&results.hid)?', latest':''}</p>
+  <p class="meta">${esc(h.dev||byId(d.pid).n)}${d.ag?esc(', age '+d.ag+' to '+(d.ag+4)):''}${esc(sexTxt(d.sex))}${h.sleep?', slept '+SLP[h.sleep]:''}${h.id===(results&&results.hid)?', latest':''}</p>
   ${mini(d)}
   <div class="pp">${es.map(e=>{const v=pta(d,e);return `<span>${EARN[e]}<b style="color:${e==='R'?'var(--r)':e==='L'?'var(--l)':'var(--ink)'}">${v==null?'n/a':Math.round(v)+' dB'}</b></span>`}).join('')}</div>
   <div class="row"><button data-a="open" data-i="${esc(h.id)}" class="pri">Open</button><button data-a="copy" data-i="${esc(h.id)}">Copy link</button><button data-a="del" data-i="${esc(h.id)}">Delete</button></div>
@@ -1154,7 +1248,7 @@ function drawCurve(){
  const i2=Math.round(N*.5);s+=`<text x="${x(fs[i2])}" y="${y(tot[i2])-16}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="middle">Total</text>`;
  s+=`<line x1="${x(gf)}" x2="${x(gf)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--acc)" stroke-width="1.5"/>`;
  svg.innerHTML=s;
- $('cvCap').textContent='Level added at each frequency, relative to 1 kHz'+(S.profile?', for '+prof().n+'.':'. Choose a device on the Hearing Test tab to include its correction.');
+ $('cvCap').textContent='Level added at each frequency, relative to 1 kHz'+(S.profile?', for '+prof().n+'.':'. Choose your device with Change to include its correction.');
 }
 const cvObs=new ResizeObserver(drawCurve);cvObs.observe($('cv'));
 
