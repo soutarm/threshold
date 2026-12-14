@@ -348,7 +348,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .rtop{display:grid;gap:4px;white-space:nowrap}
 .freq{font-size:clamp(40px,4.6vw,60px);font-weight:700;line-height:1;letter-spacing:-.02em}
 .phb{font-size:clamp(20px,2.4vw,28px);font-weight:500;color:var(--mut)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
 .stats div{border-top:1px solid var(--line);padding-top:8px}
 .stats small{display:block;font-size:13px;color:var(--mut)}
 .stats b{font-size:clamp(17px,1.8vw,20px);font-weight:600;white-space:nowrap}
@@ -371,6 +371,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .phscale span{text-align:center}.phscale span:first-child{text-align:left}.phscale span:last-child{text-align:right}
 .phinfo{margin-top:10px;font-size:15px}
 .phinfo summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}
+.phq{font-size:15px;font-weight:600;margin:14px 0 0}
 .phinfo p{margin:6px 0 0;color:var(--mut);max-width:60ch}
 .gen input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .gen input[type=number]{width:120px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
@@ -387,7 +388,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pre.p3 b{font-size:15px;font-weight:600}.pre.p3 small{font-size:12.5px;font-weight:400;color:var(--mut)}
 .more{margin-top:8px}.more[open]{padding-bottom:4px}
 .phval{margin:0}
-.rd{font-size:14px;line-height:1.45;min-height:2.9em;margin-top:6px}
+.rd{font-size:14px;line-height:1.45;height:1.45em;margin:2px 0 0;color:var(--acc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cv{display:block;width:100%}
 .lim{color:var(--acc);font-weight:600}
 </style>
@@ -401,8 +402,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div class="gdev" id="gDevSlot" hidden></div>
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
     <div class="stats" id="stats"></div>
-    <div class="rd" id="rd" aria-live="polite"><span class="lim" id="limN"></span> <span class="note" id="isoN"></span></div>
-    <p class="lab" id="fLab">Frequency</p>
+    <p class="rd" id="rd" aria-live="polite"></p>
+    <p class="lab" id="fLab" style="margin-top:8px">Frequency</p>
     <div class="pre" id="pre" role="group" aria-labelledby="fLab"></div>
     <details class="phinfo more" id="fMore"><summary>Fine-tune frequency</summary>
      <input type="range" id="fR" min="0" max="1000" step="1" value="500" aria-label="Frequency">
@@ -414,8 +415,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <details class="phinfo more" id="lMore"><summary>Fine-tune loudness</summary>
      <input type="range" id="ph" min="20" max="80" step="1" value="50" aria-label="Loudness in phon" aria-describedby="phHelp" aria-valuetext="50 phon, like quiet conversation">
      <div class="phscale" aria-hidden="true"><span>20<br>Very quiet</span><span>50<br>Default</span><span>80<br>Loud</span></div>
+     <h4 class="phq">What is a phon?</h4>
+     <p id="phHelp">Phon measures how loud a tone sounds, not how much sound energy it has. At any frequency, 50 phon sounds as loud as a 1 kHz tone at 50 dB. With equal-loudness correction on, the app boosts bass and high treble so every frequency sounds equally loud. The levels assume you set your volume in the Volume step of the hearing test.</p>
     </details>
-    <details class="phinfo"><summary>What is a phon?</summary><p id="phHelp">Phon measures how loud a tone sounds, not how much sound energy it has. At any frequency, 50 phon sounds as loud as a 1 kHz tone at 50 dB. With equal-loudness correction on, the app boosts bass and high treble so every frequency sounds equally loud. The levels assume you set your volume in the Volume step of the hearing test.</p></details>
     <fieldset class="seg hpf" style="margin-top:12px"><legend>Ear</legend>
      <div hidden><input type="radio" name="gEar" value="L"><input type="radio" name="gEar" value="B" checked><input type="radio" name="gEar" value="R"></div>
      <div class="hpw" id="hpGen"></div>
@@ -1108,7 +1110,7 @@ function updGen(){
   $('phB').innerHTML=h==null?'Too quiet to hear<small>target '+ph+'</small>':Math.abs(h-ph)<.5?ph+' phon':'About '+Math.round(h)+' phon<small>target '+ph+'</small>';
   {const m=S.profile?prof().n.match(/^(.*?)\s*\((.*)\)$/):null;$('gDevName').textContent=S.profile?(m?m[1]:prof().n):'Not chosen';$('gDevEx').textContent=S.profile?(m?m[2]:''):'No device correction'}}
  $('stats').innerHTML=[['Equal loudness',sg(isoGain)+' dB'],['Device',sg(devGain)+' dB'],['Output',Math.min(db,CEIL).toFixed(1)+' dBFS']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
- $('limN').textContent=lim?'Capped at the output limit.':'';$('isoN').textContent=gf>12500&&$('cIso').checked?'ISO 226 stops at 12.5 kHz, so that value is used.':'';
+ {const iso=gf>12500&&$('cIso').checked;$('rd').textContent=lim&&iso?'Capped. ISO 226 stops at 12.5 kHz.':lim?'Capped at the output limit.':iso?'ISO 226 stops at 12.5 kHz.':''}
  if(gen){gen.o.frequency.setTargetAtTime(gf,ctx.currentTime,.015);gen.g.gain.setTargetAtTime(amp(db),ctx.currentTime,.03)}
  drawCurve();
 }
