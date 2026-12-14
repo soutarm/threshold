@@ -84,13 +84,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .seg{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0 0 14px}
 .seg legend{font-weight:600;margin-bottom:6px;padding:0}
 .seg label{position:relative}
-.seg input{position:absolute;opacity:0;inset:0}
+.seg input{position:absolute;opacity:0;inset:0;z-index:2;margin:0;cursor:pointer}
 .seg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #474c59;font-size:15px;cursor:pointer}
 .seg input:checked+span{background:#f1f2f5;color:#1b1d23;border-color:#f1f2f5}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
-.outs{display:grid;gap:6px;margin:10px 0}
-.outs label{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1.5px solid #474c59;border-radius:12px;cursor:pointer;font-size:15px}
-.outs input{width:18px;height:18px;accent-color:#f06292}
+.outs{display:grid;gap:8px;margin:10px 0}
+.outs label{position:relative;display:block;cursor:pointer}
+.outs input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.outs span{position:relative;display:flex;align-items:center;min-height:52px;padding:10px 48px 10px 14px;border:1.5px solid #353944;border-radius:14px;font-size:15px;font-weight:600;line-height:1.3}
+.outs label:hover span{border-color:#5a6070}
+.outs span::after{content:"";position:absolute;right:14px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid #474c59;box-sizing:border-box}
+.outs input:checked+span{border-color:#f06292;background:#2a1620}
+.outs input:checked+span::after{content:"\2713";border:0;background:#f06292;color:#17191e;display:grid;place-items:center;font-size:13px;font-weight:700}
+.outs input:focus-visible+span{outline:3px solid #f06292;outline-offset:2px}
 .flag{background:#3a2430;border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
 .chk{margin:10px 0 16px;padding-left:20px;font-size:15px}
 .chk li{margin-bottom:4px}
@@ -189,12 +195,18 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .hp text{fill:currentColor;font-size:14px;font-weight:700;opacity:.75;pointer-events:none}
 .hpCap{font-weight:600;font-size:15px}
 .hpCap small{display:block;font-weight:400;font-size:13px;opacity:.7}
-.seg>.segrow{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#22252d;border-radius:12px;padding:4px}
+.seg>.segrow{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .segrow.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .segrow label{display:block}
-.segrow span{display:flex;justify-content:center;width:100%;min-height:40px;border:0;border-radius:9px;color:#a8aeb9;font-weight:600}
-.segrow input:checked+span{background:#f1f2f5;color:#17191e;border:0}
-.setcap{flex:1 1 100%;margin:2px 0 0;font-size:14px;color:#a8aeb9}
+.segrow span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:48px;padding:6px 8px;border:1.5px solid #353944;border-radius:14px;color:#f1f2f5;font-size:15px;font-weight:600;line-height:1.3;text-align:center}
+.segrow label:hover span{border-color:#5a6070}
+.segrow input:checked+span{border-color:#f06292;background:#2a1620;color:#f1f2f5}
+.seg>.segrow.cards{grid-template-columns:minmax(0,1fr)}
+.segrow.cards span{align-items:flex-start;min-height:56px;padding:10px 48px 10px 14px;text-align:left}
+.segrow.cards b{font-size:16px;font-weight:600}
+.segrow.cards small{font-size:13px;font-weight:400;color:#a8aeb9}
+.segrow.cards span::after{content:"";position:absolute;right:14px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid #474c59;box-sizing:border-box}
+.segrow.cards input:checked+span::after{content:"\2713";border:0;background:#f06292;color:#17191e;display:grid;place-items:center;font-size:13px;font-weight:700}
 .refrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px}
 .refrow #refB{grid-column:1/-1}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
@@ -256,12 +268,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
       </fieldset>
       <p class="note" id="spkNote" hidden>Speakers reach both ears at once, so this tests both ears together.</p>
       <fieldset class="seg"><legend>Frequencies</legend>
-       <div class="segrow">
-        <label><input type="radio" name="set" value="quick"><span>Quick</span></label>
-        <label><input type="radio" name="set" value="std" checked><span>Standard</span></label>
-        <label><input type="radio" name="set" value="ext"><span>Extended</span></label>
+       <div class="segrow cards">
+        <label><input type="radio" name="set" value="quick"><span><b>Quick</b><small>500 Hz to 4 kHz, 5 tones per ear</small></span></label>
+        <label><input type="radio" name="set" value="std" checked><span><b>Standard</b><small>250 Hz to 8 kHz, 9 tones per ear</small></span></label>
+        <label><input type="radio" name="set" value="ext"><span><b>Extended</b><small>125 Hz to 12.5 kHz, 12 tones per ear</small></span></label>
        </div>
-       <p class="setcap" id="setCap" aria-live="polite"></p>
       </fieldset>
       <div class="who" id="who">
        <label class="lab" for="age">Age (optional)</label>
@@ -341,24 +352,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .stats div{border-top:1px solid var(--line);padding-top:8px}
 .stats small{display:block;font-size:13px;color:var(--mut)}
 .stats b{font-size:clamp(17px,1.8vw,20px);font-weight:600;white-space:nowrap}
-.gen input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+.gen input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0}
 .gen input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
 .gen input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 .gen input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--acc)}
 .gen input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
-.gen label.lab{display:block;font-weight:600;margin:16px 0 4px}
+.gen .lab{display:block;font-weight:600;margin:18px 0 6px}
 .devrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .devrow span{display:block;font-size:13px}.devrow b{display:block;font-size:16px;font-weight:600;line-height:1.3}
 .devrow small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .gdev{background:light-dark(#17191e,#1c1f26);color:#f1f2f5;border-radius:16px;padding:12px;margin:-4px 0 16px}
 .phb small{font-size:.6em;margin-left:8px}
-.phrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.phrow .lab{margin-bottom:0!important}
 .chip{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:0 14px;font-size:14px;line-height:1;border-color:var(--line)}
 .chip.off{visibility:hidden}
 .phval{margin:2px 0 0;font-size:15px;color:var(--mut);min-height:1.55em}
 .phval b{color:var(--ink);font-weight:600}
-.phscale{display:flex;justify-content:space-between;margin-top:-4px;font-size:13px;line-height:1.3;color:var(--mut)}
+.phscale{display:grid;grid-template-columns:1fr auto 1fr;margin-top:-4px;font-size:13px;line-height:1.3;color:var(--mut)}
 .phscale span{text-align:center}.phscale span:first-child{text-align:left}.phscale span:last-child{text-align:right}
 .phinfo{margin-top:10px;font-size:15px}
 .phinfo summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}
@@ -371,6 +380,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pre{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
 @media(max-width:520px){.pre{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pre button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
+.pre button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--ink)}
+.pre.p3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.pre.p3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:14px;line-height:1.2}
+.pre.p3 b{font-size:15px;font-weight:600}.pre.p3 small{font-size:12.5px;font-weight:400;color:var(--mut)}
+.more{margin-top:8px}.more[open]{padding-bottom:4px}
+.phval{margin:0}
 .rd{font-size:14px;line-height:1.45;min-height:2.9em;margin-top:6px}
 #cv{display:block;width:100%}
 .lim{color:var(--acc);font-weight:600}
@@ -386,14 +401,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
     <div class="stats" id="stats"></div>
     <div class="rd" id="rd" aria-live="polite"><span class="lim" id="limN"></span> <span class="note" id="isoN"></span></div>
-    <label class="lab" for="fR">Frequency</label>
-    <input type="range" id="fR" min="0" max="1000" step="1" value="500">
-    <div class="row"><input type="number" id="fN" min="20" max="16000" step="1" value="1000" aria-label="Frequency in hertz"><span class="note">Hz, 20 to 16,000</span></div>
-    <div class="pre" id="pre"></div>
-    <div class="phrow"><label class="lab" for="ph">Loudness</label><button type="button" id="phReset" class="chip off">Reset to 50</button></div>
+    <p class="lab" id="fLab">Frequency</p>
+    <div class="pre" id="pre" role="group" aria-labelledby="fLab"></div>
+    <details class="phinfo more" id="fMore"><summary>Fine-tune frequency</summary>
+     <input type="range" id="fR" min="0" max="1000" step="1" value="500" aria-label="Frequency">
+     <div class="row"><input type="number" id="fN" min="20" max="16000" step="1" value="1000" aria-label="Frequency in hertz"><span class="note">Hz, 20 to 16,000</span></div>
+    </details>
+    <p class="lab" id="lLab">Loudness</p>
     <p class="phval"><b id="phV">50 phon</b>, <span id="phD">like quiet conversation</span></p>
-    <input type="range" id="ph" min="20" max="80" step="1" value="50" aria-describedby="phHelp" aria-valuetext="50 phon, like quiet conversation">
-    <div class="phscale" aria-hidden="true"><span>20<br>Very quiet</span><span>50<br>Default</span><span>80<br>Loud</span></div>
+    <div class="pre p3" id="phPre" role="group" aria-labelledby="lLab"><button type="button" data-p="30"><b>Quiet</b><small>30 phon</small></button><button type="button" data-p="50"><b>Default</b><small>50 phon</small></button><button type="button" data-p="70"><b>Loud</b><small>70 phon</small></button></div>
+    <details class="phinfo more" id="lMore"><summary>Fine-tune loudness</summary>
+     <input type="range" id="ph" min="20" max="80" step="1" value="50" aria-label="Loudness in phon" aria-describedby="phHelp" aria-valuetext="50 phon, like quiet conversation">
+     <div class="phscale" aria-hidden="true"><span>20<br>Very quiet</span><span>50<br>Default</span><span>80<br>Loud</span></div>
+    </details>
     <details class="phinfo"><summary>What is a phon?</summary><p id="phHelp">Phon measures how loud a tone sounds, not how much sound energy it has. At any frequency, 50 phon sounds as loud as a 1 kHz tone at 50 dB. With equal-loudness correction on, the app boosts bass and high treble so every frequency sounds equally loud. The levels assume you set your volume in the Volume step of the hearing test.</p></details>
     <fieldset class="seg hpf" style="margin-top:12px"><legend>Ear</legend>
      <div hidden><input type="radio" name="gEar" value="L"><input type="radio" name="gEar" value="B" checked><input type="radio" name="gEar" value="R"></div>
@@ -555,7 +575,7 @@ async function detect(){
  const named=list.filter(d=>d.deviceId!=='default'&&d.deviceId!=='communications');
  const canSink=!!(window.AudioContext&&AudioContext.prototype.setSinkId);
  if(canSink&&named.length>1){
-  $('outs').innerHTML='<p class="note" style="margin:0">Play through:</p>'+named.map((d,i)=>`<label><input type="radio" name="out" value="${i}" ${clean(def.label)===d.label?'checked':''}> ${esc(d.label)}</label>`).join('');
+  $('outs').innerHTML='<p class="note" style="margin:0">Play through:</p>'+named.map((d,i)=>`<label><input type="radio" name="out" value="${i}" ${clean(def.label)===d.label?'checked':''}><span>${esc(d.label)}</span></label>`).join('');
   $('outs').querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{const d=named[+r.value];S.sink=d.deviceId;if(ctx&&ctx.setSinkId)ctx.setSinkId(d.deviceId).catch(()=>{});applyLabel(d.label)}));
  }else $('outs').innerHTML='';
  applyLabel(clean(def.label));
@@ -633,9 +653,7 @@ const canPlay=f=>-dev(f)<=MAXBOOST;
 const testDb=(f,L)=>thr(f)+L+REF-dev(f);
 const maxHL=f=>Math.min(90,Math.floor((CEIL-(thr(f)+REF-dev(f)))/5)*5);
 let testRunning=false;
-const SETCAP={quick:'500 Hz to 4 kHz: 4 tones per ear, plus a 1 kHz repeat',std:'250 Hz to 8 kHz: 8 tones per ear, plus a 1 kHz repeat',ext:'125 Hz to 12.5 kHz: 11 tones per ear, plus a 1 kHz repeat'};
 function prepTest(){
- $('setCap').textContent=SETCAP[document.querySelector('input[name=set]:checked').value];
  const s=isSpk();$('earSet').hidden=s;$('spkNote').hidden=!s;
  const set=document.querySelector('input[name=set]:checked').value;
  const skip=[...new Set(ORDER[set])].filter(f=>!canPlay(f));
@@ -1080,7 +1098,9 @@ function splRaw(f,ph){return interp(F,F.map((_,i)=>lpAt(i,ph)),f)}
 function phonAt(f,L){if(L<=thr(f))return null;let lo=3,hi=110;for(let i=0;i<28;i++){const m=(lo+hi)/2;if(splRaw(f,m)<L)lo=m;else hi=m}return (lo+hi)/2}
 function updGen(){
  {const k=(gf/1000).toFixed(gf>=10000?1:2);$('fBig').textContent=gf>=1000?(sweepRaf?k:k.replace(/\.?0+$/,''))+' kHz':gf+' Hz'}
- {const v=+$('ph').value,d=phDesc(v);$('phV').textContent=v+' phon';$('phD').textContent=d;$('ph').setAttribute('aria-valuetext',v+' phon, '+d);$('phReset').classList.toggle('off',v===50)}
+ {const v=+$('ph').value,d=phDesc(v);$('phV').textContent=v+' phon';$('phD').textContent=d;$('ph').setAttribute('aria-valuetext',v+' phon, '+d);
+  document.querySelectorAll('#phPre button').forEach(b=>{const on=+b.dataset.p===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#pre button').forEach(b=>{const on=+b.dataset.f===gf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
  const {db,isoGain,devGain}=genDb(gf);const lim=db>CEIL;
  const sg=v=>(v>=0?'+':'')+v.toFixed(1);
  {const ph=+$('ph').value,out=Math.min(db,CEIL),h=phonAt(gf,out-REF+(S.profile?dev(gf):0));
@@ -1104,12 +1124,12 @@ $('gSweep').addEventListener('click',()=>{
 $('fR').addEventListener('input',e=>setF(fFromR(+e.target.value),true));
 $('fN').addEventListener('change',e=>setF(+e.target.value||1000));
 $('ph').addEventListener('input',updGen);
-$('phReset').addEventListener('click',()=>{$('ph').value=50;updGen();$('ph').focus()});
+$('phPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;$('ph').value=b.dataset.p;updGen()});
 function phDesc(v){return v<=25?'near silent, like rustling leaves':v<=35?'like a whisper':v<=45?'like a quiet library':v<=55?'like quiet conversation':v<=65?'like normal conversation':v<=72?'like a busy street':'loud, keep listening short'}
 $('cIso').addEventListener('change',updGen);$('cDev').addEventListener('change',updGen);
 document.querySelectorAll('input[name=gEar]').forEach(r=>r.addEventListener('change',()=>{if(gen){gen.g.disconnect();route(gen.g,gEar())}}));
-$('pre').innerHTML=[125,250,500,1000,2000,4000,8000,12000].map(f=>`<button data-f="${f}">${f>=1000?f/1000+'k':f}</button>`).join('');
-$('pre').addEventListener('click',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f)setF(+f)});
+$('pre').innerHTML=[125,250,500,1000,2000,4000,8000,12000].map(f=>`<button type="button" data-f="${f}">${f>=1000?f/1000+'k':f}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)setF(+b.dataset.f)});
 
 function drawCurve(){
  const svg=$('cv');if(!svg)return;const W=svg.clientWidth||600,H=Math.max(240,Math.min(400,Math.round(W*.55)));
