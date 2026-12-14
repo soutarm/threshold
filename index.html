@@ -381,6 +381,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.pre{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pre button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
 .pre button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--ink)}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;max-width:420px}
 .pre.p3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
 .pre.p3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:14px;line-height:1.2}
 .pre.p3 b{font-size:15px;font-weight:600}.pre.p3 small{font-size:12.5px;font-weight:400;color:var(--mut)}
@@ -421,7 +422,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     </fieldset>
     <label class="tog"><input type="checkbox" role="switch" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
     <label class="tog"><input type="checkbox" role="switch" id="cDev" checked> Device correction</label>
-    <div class="row" style="margin-top:12px"><button id="gPlay" class="pri ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play</span></button><button id="gSweep" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3v10l6.6-5zM8.2 3v10l6.6-5z"/></svg><span>Sweep 20 Hz to 16 kHz</span></button></div>
+    <div class="gbtns"><button id="gPlay" class="pri ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play</span></button><button id="gSweep" class="ib" aria-label="Sweep 20 Hz to 16 kHz"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3v10l6.6-5zM8.2 3v10l6.6-5z"/></svg><span>Sweep</span></button></div>
    </div>
    <figure style="margin:0">
     <svg id="cv" role="img" aria-label="Level corrections across frequency"></svg>
@@ -1113,11 +1114,11 @@ function updGen(){
 }
 function setF(f,fromRange){gf=Math.max(20,Math.min(16000,Math.round(f)));if(!fromRange)$('fR').value=rFromF(gf);$('fN').value=gf;updGen()}
 function startGen(){ac();stopRef();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=gf;g.gain.value=0;o.connect(g);route(g,gEar());o.start();gen={o,g};lbl('gPlay','stop','Stop');updGen()}
-function stopGen(){cancelAnimationFrame(sweepRaf);sweepRaf=0;lbl('gSweep','ff','Sweep 20 Hz to 16 kHz');if(!gen)return;const {o,g}=gen;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);gen=null;lbl('gPlay','play','Play')}
+function stopGen(){cancelAnimationFrame(sweepRaf);sweepRaf=0;lbl('gSweep','ff','Sweep');$('gSweep').setAttribute('aria-pressed','false');if(!gen)return;const {o,g}=gen;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);gen=null;lbl('gPlay','play','Play')}
 $('gPlay').addEventListener('click',()=>{if(testRunning)return;gen?stopGen():startGen()});
 $('gSweep').addEventListener('click',()=>{
  if(testRunning)return;if(sweepRaf){stopGen();return}
- if(!gen)startGen();const t0=performance.now(),dur=24000;lbl('gSweep','stop','Stop sweep');
+ if(!gen)startGen();const t0=performance.now(),dur=24000;lbl('gSweep','stop','Sweep');$('gSweep').setAttribute('aria-pressed','true');
  const step=now=>{const p=(now-t0)/dur;if(p>=1){stopGen();return}setF(20*800**p);sweepRaf=requestAnimationFrame(step)};
  sweepRaf=requestAnimationFrame(step);
 });
