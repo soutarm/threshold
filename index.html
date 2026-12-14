@@ -352,10 +352,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
    <figure class="fig" style="margin:0">
     <span class="ex" id="exTag">Example audiogram. Your results will replace it.</span>
+    <label class="tog2" style="margin:0 0 6px"><input type="checkbox" role="switch" id="showCor" checked> Show level corrections</label>
     <svg id="ag" role="img" aria-label="Audiogram: hearing level by frequency for each ear, with the level corrections applied at each frequency"></svg>
     <div class="leg" id="agLeg"></div>
     <div class="pop" id="pop" hidden role="dialog" aria-label="Retest this tone"><p id="popT"></p><div class="row"><button id="popGo" class="pri">Retest this tone</button><button id="popX">Close</button></div></div>
-    <label class="tog2"><input type="checkbox" role="switch" id="showCor" checked> Show level corrections</label>
     <div class="scroll" id="corWrap"><table class="cort" id="cort"></table></div>
     <p class="note" id="corNote" style="margin-top:6px"></p>
     <figcaption>Right ear: red circles. Left ear: blue crosses. Both ears (speakers): black squares. Lower means a louder tone was needed; an arrow means no response at the highest safe level. Correction lines use the same scale: lower means more level was added, relative to 1 kHz. Shaded columns are frequencies this device cannot play loudly enough, so they are skipped. With an age entered, the teal band shows the middle 8 in 10 people of that age and sex, and its line is the median (ISO 7029 medians; the spread is approximate).</figcaption>
