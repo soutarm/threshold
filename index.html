@@ -189,6 +189,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .hp text{fill:currentColor;font-size:14px;font-weight:700;opacity:.75;pointer-events:none}
 .hpCap{font-weight:600;font-size:15px}
 .hpCap small{display:block;font-weight:400;font-size:13px;opacity:.7}
+.seg>.segrow{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#22252d;border-radius:12px;padding:4px}
+.segrow.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.segrow label{display:block}
+.segrow span{display:flex;justify-content:center;width:100%;min-height:40px;border:0;border-radius:9px;color:#a8aeb9;font-weight:600}
+.segrow input:checked+span{background:#f1f2f5;color:#17191e;border:0}
+.setcap{flex:1 1 100%;margin:2px 0 0;font-size:14px;color:#a8aeb9}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
 .scroll{overflow-x:auto}
 .cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -248,23 +254,27 @@ button:disabled{opacity:.4;cursor:not-allowed}
       </fieldset>
       <p class="note" id="spkNote" hidden>Speakers reach both ears at once, so this tests both ears together.</p>
       <fieldset class="seg"><legend>Frequencies</legend>
-       <label><input type="radio" name="set" value="quick"><span>Quick, 5 tones</span></label>
-       <label><input type="radio" name="set" value="std" checked><span>Standard, 250 Hz to 8 kHz</span></label>
-       <label><input type="radio" name="set" value="ext"><span>Extended, 125 Hz to 12.5 kHz</span></label>
+       <div class="segrow">
+        <label><input type="radio" name="set" value="quick"><span>Quick</span></label>
+        <label><input type="radio" name="set" value="std" checked><span>Standard</span></label>
+        <label><input type="radio" name="set" value="ext"><span>Extended</span></label>
+       </div>
+       <p class="setcap" id="setCap" aria-live="polite"></p>
       </fieldset>
       <div class="who" id="who">
-       <label class="lab" for="age">Age, optional</label>
+       <label class="lab" for="age">Age (optional)</label>
        <input type="number" id="age" min="5" max="110" inputmode="numeric" placeholder="Years">
-       <fieldset class="seg" style="margin-top:12px"><legend>Sex, optional (age norms differ by sex)</legend>
-        <label><input type="radio" name="sex" value="f"><span>Female</span></label>
+       <fieldset class="seg" style="margin-top:12px"><legend>Sex (optional)</legend>
+        <div class="segrow"><label><input type="radio" name="sex" value="f"><span>Female</span></label>
         <label><input type="radio" name="sex" value="m"><span>Male</span></label>
-        <label><input type="radio" name="sex" value="x" checked><span>Not given</span></label>
+        <label><input type="radio" name="sex" value="x" checked><span>Skip</span></label></div>
        </fieldset>
-       <fieldset class="seg" style="margin-top:2px"><legend>Last night’s sleep, optional</legend>
-        <label><input type="radio" name="sleep" value="w"><span>Well</span></label>
+       <fieldset class="seg" style="margin-top:2px"><legend>Last night’s sleep (optional)</legend>
+        <div class="segrow s4"><label><input type="radio" name="sleep" value="w"><span>Well</span></label>
         <label><input type="radio" name="sleep" value="o"><span>Okay</span></label>
         <label><input type="radio" name="sleep" value="p"><span>Badly</span></label>
         <label><input type="radio" name="sleep" value="" checked><span>Skip</span></label>
+       </div>
        </fieldset>
        <p class="note" style="margin-top:-6px">Age and sex draw the typical range for your age on the chart. Sleep is saved with this test so History can compare good and bad nights. It never goes into share links. All of this is stored only in this browser.</p>
       </div>
@@ -621,7 +631,9 @@ const canPlay=f=>-dev(f)<=MAXBOOST;
 const testDb=(f,L)=>thr(f)+L+REF-dev(f);
 const maxHL=f=>Math.min(90,Math.floor((CEIL-(thr(f)+REF-dev(f)))/5)*5);
 let testRunning=false;
+const SETCAP={quick:'500 Hz to 4 kHz: 4 tones per ear, plus a 1 kHz repeat',std:'250 Hz to 8 kHz: 8 tones per ear, plus a 1 kHz repeat',ext:'125 Hz to 12.5 kHz: 11 tones per ear, plus a 1 kHz repeat'};
 function prepTest(){
+ $('setCap').textContent=SETCAP[document.querySelector('input[name=set]:checked').value];
  const s=isSpk();$('earSet').hidden=s;$('spkNote').hidden=!s;
  const set=document.querySelector('input[name=set]:checked').value;
  const skip=[...new Set(ORDER[set])].filter(f=>!canPlay(f));
