@@ -195,6 +195,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .segrow span{display:flex;justify-content:center;width:100%;min-height:40px;border:0;border-radius:9px;color:#a8aeb9;font-weight:600}
 .segrow input:checked+span{background:#f1f2f5;color:#17191e;border:0}
 .setcap{flex:1 1 100%;margin:2px 0 0;font-size:14px;color:#a8aeb9}
+.refrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px}
+.refrow #refB{grid-column:1/-1}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
 .scroll{overflow-x:auto}
 .cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -235,8 +237,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div id="p2" hidden>
      <h3>Set Your Volume Once</h3>
      <p>Play the reference tone and adjust your system volume until it sounds like quiet conversation: clear and comfortable, never loud. Leave the volume there for the rest of the test.</p>
-     <div class="row"><button id="refB" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play reference tone</span></button><button id="refL" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Left only</span></button><button id="refR" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Right only</span></button></div>
-     <p class="note" id="refNote" style="margin-top:8px">Use Left only and Right only to check that your channels are not swapped.</p>
+     <div class="refrow"><button id="refB" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Reference tone</span></button><button id="refL" class="ib" aria-label="Left channel only"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Left</span></button><button id="refR" class="ib" aria-label="Right channel only"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Right</span></button></div>
+     <p class="note" id="refNote" style="margin-top:8px">Use Left and Right to check that your channels are not swapped.</p>
      <ul class="chk">
       <li>Find a quiet room. Background noise masks the faint tones.</li>
       <li>Turn off spatial audio, EQ, loudness equalisation and sound enhancements.</li>
@@ -613,12 +615,12 @@ function setStep(n){
 [1,2,3,4].forEach(i=>$('s'+i).addEventListener('click',()=>{if(i<=S.maxStep&&!testRunning)setStep(i)}));
 
 /* Step 2: reference tone */
-function stopRef(){if(refNode){const {o,g}=refNode;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);refNode=null}['refB','refL','refR'].forEach(id=>{$(id).classList.remove('pri');lbl(id,'play',REFT[id])})}
-const REFT={refB:'Play reference tone',refL:'Left only',refR:'Right only'};
+function stopRef(){if(refNode){const {o,g}=refNode;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);refNode=null}['refB','refL','refR'].forEach(id=>{$(id).classList.remove('pri');lbl(id,'play',REFT[id]);$(id).setAttribute('aria-pressed','false')})}
+const REFT={refB:'Reference tone',refL:'Left',refR:'Right'};
 function playRef(ear,id){
  const was=refNode&&refNode.ear===ear;stopRef();if(was)return;
  ac();stopGen();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1000;g.gain.value=0;o.connect(g);route(g,ear);
- g.gain.setTargetAtTime(amp(-30),ctx.currentTime,.03);o.start();refNode={o,g,ear};$(id).classList.add('pri');lbl(id,'stop',id==='refB'?'Stop reference tone':REFT[id]);
+ g.gain.setTargetAtTime(amp(-30),ctx.currentTime,.03);o.start();refNode={o,g,ear};$(id).classList.add('pri');lbl(id,'stop',REFT[id]);$(id).setAttribute('aria-pressed','true');
 }
 $('refB').addEventListener('click',()=>playRef('B','refB'));
 $('refL').addEventListener('click',()=>playRef('L','refL'));
