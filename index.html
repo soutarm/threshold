@@ -172,6 +172,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .leg svg{width:28px;height:14px;flex:none;display:block}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .ib .ic{width:15px;height:15px;flex:none;fill:currentColor}
+.hpf legend{margin-bottom:2px}
+.hpw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hp{width:200px;max-width:100%;display:block;overflow:visible;--hpbg:var(--bg)}
+.con .hp{--hpbg:light-dark(#17191e,#1c1f26);--acc:#f06292}
+.hp .hd,.hp .ear{fill:var(--hpbg);stroke:currentColor;stroke-width:2.5;cursor:pointer;transition:fill .15s,stroke .15s}
+.hp .fold{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;pointer-events:none;opacity:.8}
+.hp .on .fold{stroke:var(--hpbg);opacity:1}
+.hp .sh{fill:none;stroke:currentColor;stroke-width:2.5;opacity:.45}
+.hp .hit{fill:transparent;cursor:pointer}
+.hp g:hover .hd,.hp g:hover .ear{stroke:var(--acc)}
+.hp .on .hd{fill:color-mix(in srgb,var(--acc) 20%,var(--hpbg));stroke:var(--acc)}
+.hp .on .ear{fill:var(--acc);stroke:var(--acc)}
+.hp g{outline:none}.hp g:focus-visible .hd,.hp g:focus-visible .ear{stroke-width:4;stroke:var(--acc)}
+.hp text{fill:currentColor;font-size:14px;font-weight:700;opacity:.75;pointer-events:none}
+.hpCap{font-weight:600;font-size:15px}
+.hpCap small{display:block;font-weight:400;font-size:13px;opacity:.7}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
 .scroll{overflow-x:auto}
 .cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -225,10 +241,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
     <div id="p3" hidden>
      <div id="opts">
-      <fieldset class="seg" id="earSet"><legend>Ears</legend>
-       <label><input type="radio" name="ear" value="RL" checked><span>Right, then left</span></label>
-       <label><input type="radio" name="ear" value="R"><span>Right only</span></label>
-       <label><input type="radio" name="ear" value="L"><span>Left only</span></label>
+      <fieldset class="seg hpf" id="earSet"><legend>Ears</legend>
+       <div hidden><input type="radio" name="ear" value="RL" checked><input type="radio" name="ear" value="R"><input type="radio" name="ear" value="L"></div>
+       <div class="hpw" id="hpTest"></div>
       </fieldset>
       <p class="note" id="spkNote" hidden>Speakers reach both ears at once, so this tests both ears together.</p>
       <fieldset class="seg"><legend>Frequencies</legend>
@@ -320,12 +335,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .gen input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
 .gen label.lab{display:block;font-weight:600;margin:16px 0 4px}
 .devrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.devrow span{display:block;font-size:13px}.devrow b{font-weight:600}
+.devrow span{display:block;font-size:13px}.devrow b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.devrow small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .gdev{background:light-dark(#17191e,#1c1f26);color:#f1f2f5;border-radius:16px;padding:12px;margin:-4px 0 16px}
 .phb small{font-size:.6em;margin-left:8px}
 .phrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .phrow .lab{margin-bottom:0!important}
-.chip{min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line)}
+.chip{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:0 14px;font-size:14px;line-height:1;border-color:var(--line)}
 .chip.off{visibility:hidden}
 .phval{margin:2px 0 0;font-size:15px;color:var(--mut);min-height:1.55em}
 .phval b{color:var(--ink);font-weight:600}
@@ -352,7 +368,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <p class="lede">Play any frequency at a loudness you choose, in phons. With both corrections on, every frequency should sound about equally loud.</p>
   <div class="gg">
    <div class="panel">
-    <div class="devrow"><div><span class="note">Device</span><b id="gDevName">Not chosen</b></div><button type="button" id="gDevBtn" class="chip" aria-expanded="false" aria-controls="gDevSlot">Change</button></div>
+    <div class="devrow"><div><span class="note">Device</span><b id="gDevName">Not chosen</b><small id="gDevEx"></small></div><button type="button" id="gDevBtn" class="chip" aria-expanded="false" aria-controls="gDevSlot">Change</button></div>
     <div class="gdev" id="gDevSlot" hidden></div>
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
     <div class="stats" id="stats"></div>
@@ -366,10 +382,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <input type="range" id="ph" min="20" max="80" step="1" value="50" aria-describedby="phHelp" aria-valuetext="50 phon, like quiet conversation">
     <div class="phscale" aria-hidden="true"><span>20<br>Very quiet</span><span>50<br>Default</span><span>80<br>Loud</span></div>
     <details class="phinfo"><summary>What is a phon?</summary><p id="phHelp">Phon measures how loud a tone sounds, not how much sound energy it has. At any frequency, 50 phon sounds as loud as a 1 kHz tone at 50 dB. With equal-loudness correction on, the app boosts bass and high treble so every frequency sounds equally loud. The levels assume you set your volume in the Volume step of the hearing test.</p></details>
-    <fieldset class="seg" style="margin-top:12px"><legend>Ear</legend>
-     <label><input type="radio" name="gEar" value="L"><span>Left</span></label>
-     <label><input type="radio" name="gEar" value="B" checked><span>Both</span></label>
-     <label><input type="radio" name="gEar" value="R"><span>Right</span></label>
+    <fieldset class="seg hpf" style="margin-top:12px"><legend>Ear</legend>
+     <div hidden><input type="radio" name="gEar" value="L"><input type="radio" name="gEar" value="B" checked><input type="radio" name="gEar" value="R"></div>
+     <div class="hpw" id="hpGen"></div>
     </fieldset>
     <label class="tog"><input type="checkbox" role="switch" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
     <label class="tog"><input type="checkbox" role="switch" id="cDev" checked> Device correction</label>
@@ -849,6 +864,28 @@ function corTable(){
  $('corNote').textContent=t;scrollCue();
 }
 
+/* Head picker: tap the head for both ears, or an ear for that side (drawn from behind, so left is on the left) */
+function headPicker(host,name,map,caps){
+ host.innerHTML=`<svg class="hp" viewBox="0 0 200 136" role="radiogroup" aria-label="Ear selection">
+  <path class="sh" d="M36 136c3-24 26-36 64-36s61 12 64 36M88 90v12M112 90v12"/>
+  <g data-k="B" role="radio" aria-label="${caps.B[0]}"><ellipse class="hd" cx="100" cy="50" rx="34" ry="42"/></g>
+  <g data-k="L" role="radio" aria-label="${caps.L[0]}"><ellipse class="hit" cx="60" cy="54" rx="22" ry="26"/><path class="ear" d="M67 36c-8-4-14 2-14 13 0 9 3 15 7 19 3 3 7 3 8 0z"/><path class="fold" d="M64 45c-4-1-5 3-4 7 1 3 3 4 2 7"/></g>
+  <g data-k="R" role="radio" aria-label="${caps.R[0]}"><ellipse class="hit" cx="140" cy="54" rx="22" ry="26"/><path class="ear" d="M133 36c8-4 14 2 14 13 0 9-3 15-7 19-3 3-7 3-8 0z"/><path class="fold" d="M136 45c4-1 5 3 4 7-1 3-3 4-2 7"/></g>
+  <text x="44" y="94" text-anchor="middle">L</text><text x="156" y="94" text-anchor="middle">R</text></svg><p class="hpCap" aria-live="polite"></p>`;
+ const order=['L','B','R'];
+ const cur=()=>{const v=(document.querySelector(`input[name=${name}]:checked`)||{}).value;return order.find(k=>map[k]===v)||'B'};
+ const sync=()=>{const k=cur();host.querySelectorAll('g[data-k]').forEach(g=>{const me=g.dataset.k===k;g.classList.toggle('on',me||k==='B');g.setAttribute('aria-checked',me);g.setAttribute('tabindex',me?0:-1)});
+  host.querySelector('.hpCap').innerHTML=`${caps[k][0]}<small>${caps[k][1]}</small>`};
+ const pick=k=>{const r=document.querySelector(`input[name=${name}][value="${map[k]}"]`);if(!r)return;r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));sync();const g=host.querySelector(`g[data-k="${k}"]`);if(g&&document.activeElement&&host.contains(document.activeElement))g.focus()};
+ host.addEventListener('click',e=>{const g=e.target.closest('g[data-k]');if(g)pick(g.dataset.k)});
+ host.addEventListener('keydown',e=>{const g=e.target.closest('g[data-k]');if(!g)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.k)}
+  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const i=order.indexOf(cur()),n=order[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:2))%3];pick(n);host.querySelector(`g[data-k="${n}"]`).focus()}});
+ sync();return sync;
+}
+headPicker($('hpTest'),'ear',{L:'L',B:'RL',R:'R'},{L:['Left ear only','Tap the head to test both'],B:['Both ears','Right ear first, then left'],R:['Right ear only','Tap the head to test both']});
+headPicker($('hpGen'),'gEar',{L:'L',B:'B',R:'R'},{L:['Left ear','Tap the head for both'],B:['Both ears','Tap an ear for one side'],R:['Right ear','Tap the head for both']});
+
 /* Retest popover */
 function hidePop(){$('pop').hidden=true;popAt=null}
 function openPop(el){
@@ -1034,7 +1071,7 @@ function updGen(){
  const sg=v=>(v>=0?'+':'')+v.toFixed(1);
  {const ph=+$('ph').value,out=Math.min(db,CEIL),h=phonAt(gf,out-REF+(S.profile?dev(gf):0));
   $('phB').innerHTML=h==null?'Too quiet to hear<small>target '+ph+'</small>':Math.abs(h-ph)<.5?ph+' phon':'About '+Math.round(h)+' phon<small>target '+ph+'</small>';
-  $('gDevName').textContent=S.profile?prof().n:'Not chosen, no device correction'}
+  {const m=S.profile?prof().n.match(/^(.*?)\s*\((.*)\)$/):null;$('gDevName').textContent=S.profile?(m?m[1]:prof().n):'Not chosen';$('gDevEx').textContent=S.profile?(m?m[2]:''):'No device correction'}}
  $('stats').innerHTML=[['Equal loudness',sg(isoGain)+' dB'],['Device',sg(devGain)+' dB'],['Output',Math.min(db,CEIL).toFixed(1)+' dBFS']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
  $('limN').textContent=lim?'Capped at the output limit.':'';$('isoN').textContent=gf>12500&&$('cIso').checked?'ISO 226 stops at 12.5 kHz, so that value is used.':'';
  if(gen){gen.o.frequency.setTargetAtTime(gf,ctx.currentTime,.015);gen.g.gain.setTargetAtTime(amp(db),ctx.currentTime,.03)}
