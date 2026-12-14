@@ -653,10 +653,10 @@ function parseFR(text){
  let hdr=null,col=1,rows=[];
  for(const ln of text.split(/\r?\n/)){const t=ln.trim();if(!t||/^[*#;\/"]/.test(t))continue;
   const parts=t.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
-  if(isNaN(nums[0])||isNaN(nums[1])){if(!hdr&&!rows.length){hdr=parts.map(x=>x.toLowerCase());const k=['error_smoothed','error'].map(n=>hdr.indexOf(n)).find(i=>i>0);col=k>0?k:Math.max(1,['raw','spl','db','magnitude','smoothed'].map(n=>hdr.indexOf(n)).find(i=>i>0)||1)}continue}
+  if(isNaN(nums[0])||isNaN(nums[1])){if(!hdr&&!rows.length){hdr=parts.map(x=>x.toLowerCase());const k=['raw','spl','db','magnitude','smoothed','error_smoothed','error'].map(n=>hdr.indexOf(n)).find(i=>i>0);col=k>0?k:1}continue}
   if(nums.length>col&&nums[0]>0&&isFinite(nums[col]))rows.push([nums[0],nums[col]])}
  rows.sort((a,b)=>a[0]-b[0]);
- return {rows,rel:!!hdr&&(hdr[col]==='error_smoothed'||hdr[col]==='error')};
+ return {rows,rel:!!hdr&&(hdr[col]==='error_smoothed'||hdr[col]==='error'),auto:!!hdr&&hdr.includes('error')&&hdr[col]==='raw'};
 }
 function shapeFR(rows,raw){
  const fs=rows.map(r=>r[0]),vs=rows.map(r=>r[1]);
@@ -679,7 +679,7 @@ $('frFile').addEventListener('change',async()=>{
  if(d.rows.length<10||span[0]>200||span[1]<8000){upData=null;$('upInfo').textContent='';$('upSvg').innerHTML='';$('upErr').textContent='Could not read a frequency response from '+f.name+'. The file needs at least two columns, frequency in Hz and level in dB, covering about 200 Hz to 8 kHz or more.';$('upSave').disabled=true;return}
  upData=d;$('upSave').disabled=false;
  $('upName').value=f.name.replace(/\.[^.]+$/,'').slice(0,60);
- $('upInfo').textContent=d.rows.length+' points from '+Math.round(span[0])+' Hz to '+(span[1]>=1000?(span[1]/1000).toFixed(1)+' kHz':Math.round(span[1])+' Hz')+(d.rel?'. AutoEQ result file: using its smoothed error column.':'.');
+ $('upInfo').textContent=d.rows.length+' points from '+Math.round(span[0])+' Hz to '+(span[1]>=1000?(span[1]/1000).toFixed(1)+' kHz':Math.round(span[1])+' Hz')+(d.rel?'. Using the file’s error column, which is relative to its own target.':d.auto?'. AutoEQ result file: using its raw measurement.':'.');
  const kind=document.querySelector('input[name=upK]:checked').value;
  document.querySelector(`input[name=upM][value="${d.rel||kind==='spk'?'asis':'raw'}"]`).checked=true;
  upPreview();$('upName').focus();
