@@ -170,6 +170,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 6px;font-size:14px;color:var(--ink)}
 .leg span{display:inline-flex;align-items:center;gap:8px}
 .leg svg{width:28px;height:14px;flex:none;display:block}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ib .ic{width:15px;height:15px;flex:none;fill:currentColor}
 .tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
 .scroll{overflow-x:auto}
 .cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -210,7 +212,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div id="p2" hidden>
      <h3>Set Your Volume Once</h3>
      <p>Play the reference tone and adjust your system volume until it sounds like quiet conversation: clear and comfortable, never loud. Leave the volume there for the rest of the test.</p>
-     <div class="row"><button id="refB">Play reference tone</button><button id="refL">Left only</button><button id="refR">Right only</button></div>
+     <div class="row"><button id="refB" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play reference tone</span></button><button id="refL" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Left only</span></button><button id="refR" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Right only</span></button></div>
      <p class="note" id="refNote" style="margin-top:8px">Use Left only and Right only to check that your channels are not swapped.</p>
      <ul class="chk">
       <li>Find a quiet room. Background noise masks the faint tones.</li>
@@ -259,7 +261,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
       <div class="prog"><i id="progB"></i></div>
       <button class="hear" id="hear">I hear it</button>
       <p class="fb" id="fb" aria-live="polite"></p>
-      <div class="row" style="justify-content:center"><button id="pause">Pause</button><button id="stop">Stop</button></div>
+      <div class="row" style="justify-content:center"><button id="pause" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="2.5" width="3.4" height="11" rx=".8"/><rect x="9.4" y="2.5" width="3.4" height="11" rx=".8"/></svg><span>Pause</span></button><button id="stop" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.3"/></svg><span>Stop</span></button></div>
      </div>
     </div>
 
@@ -371,7 +373,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     </fieldset>
     <label class="tog"><input type="checkbox" role="switch" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
     <label class="tog"><input type="checkbox" role="switch" id="cDev" checked> Device correction</label>
-    <div class="row" style="margin-top:12px"><button id="gPlay" class="pri">Play</button><button id="gSweep">Sweep 20 Hz to 16 kHz</button></div>
+    <div class="row" style="margin-top:12px"><button id="gPlay" class="pri ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4l9.8-5.7z"/></svg><span>Play</span></button><button id="gSweep" class="ib"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3v10l6.6-5zM8.2 3v10l6.6-5z"/></svg><span>Sweep 20 Hz to 16 kHz</span></button></div>
    </div>
    <figure style="margin:0">
     <svg id="cv" role="img" aria-label="Level corrections across frequency"></svg>
@@ -423,6 +425,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 {
 const $=i=>document.getElementById(i);
+/* Transport icons, cassette deck style */
+const ICO={play:'<path d="M4 2.3v11.4l9.8-5.7z"/>',pause:'<rect x="3.2" y="2.5" width="3.4" height="11" rx=".8"/><rect x="9.4" y="2.5" width="3.4" height="11" rx=".8"/>',stop:'<rect x="3" y="3" width="10" height="10" rx="1.3"/>',ff:'<path d="M1 3v10l6.6-5zM8.2 3v10l6.6-5z"/>'};
+function lbl(el,ic,t){if(typeof el==='string')el=$(el);el.innerHTML=`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICO[ic]}</svg><span>${t}</span>`}
 const lg=Math.log10;
 
 /* ISO 226:2003 */
@@ -582,11 +587,12 @@ function setStep(n){
 [1,2,3,4].forEach(i=>$('s'+i).addEventListener('click',()=>{if(i<=S.maxStep&&!testRunning)setStep(i)}));
 
 /* Step 2: reference tone */
-function stopRef(){if(refNode){const {o,g}=refNode;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);refNode=null}['refB','refL','refR'].forEach(id=>$(id).classList.remove('pri'))}
+function stopRef(){if(refNode){const {o,g}=refNode;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);refNode=null}['refB','refL','refR'].forEach(id=>{$(id).classList.remove('pri');lbl(id,'play',REFT[id])})}
+const REFT={refB:'Play reference tone',refL:'Left only',refR:'Right only'};
 function playRef(ear,id){
  const was=refNode&&refNode.ear===ear;stopRef();if(was)return;
  ac();stopGen();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1000;g.gain.value=0;o.connect(g);route(g,ear);
- g.gain.setTargetAtTime(amp(-30),ctx.currentTime,.03);o.start();refNode={o,g,ear};$(id).classList.add('pri');
+ g.gain.setTargetAtTime(amp(-30),ctx.currentTime,.03);o.start();refNode={o,g,ear};$(id).classList.add('pri');lbl(id,'stop',id==='refB'?'Stop reference tone':REFT[id]);
 }
 $('refB').addEventListener('click',()=>playRef('B','refB'));
 $('refL').addEventListener('click',()=>playRef('L','refL'));
@@ -672,7 +678,7 @@ async function session(jobs,set){
  if(fresh){results={date:new Date().toLocaleString(),profile:prof().n,pid:S.profile,set,R:{},L:{},B:{},re:{},sleep:S.nextSleep||''};S.nextSleep=''}
  stopped=false;paused=false;testRunning=true;
  S.maxStep=Math.max(S.maxStep,3);setStep(3);
- $('opts').hidden=true;$('live').hidden=false;$('pause').textContent='Pause';drawAg();
+ $('opts').hidden=true;$('live').hidden=false;lbl('pause','pause','Pause');drawAg();
  const total=jobs.length,seen={R:new Set(),L:new Set(),B:new Set()};let done=0;
  try{
   for(const [ear,f] of jobs){
@@ -703,8 +709,8 @@ $('hear').addEventListener('pointerdown',e=>{e.preventDefault();press()});
 $('hear').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();press()}});
 document.addEventListener('keydown',e=>{if(testRunning&&(e.code==='Space'||e.key===' ')){e.preventDefault();if(!e.repeat)press()}});
 $('pause').addEventListener('click',()=>{
- if(!paused){paused=true;if(abortFn)abortFn();$('pause').textContent='Resume';$('fb').textContent='Paused. The current tone will repeat when you resume.'}
- else{paused=false;$('pause').textContent='Pause';$('fb').textContent='Listen…';if(resumeFn){resumeFn();resumeFn=null}}
+ if(!paused){paused=true;if(abortFn)abortFn();lbl('pause','play','Resume');$('fb').textContent='Paused. The current tone will repeat when you resume.'}
+ else{paused=false;lbl('pause','pause','Pause');$('fb').textContent='Listen…';if(resumeFn){resumeFn();resumeFn=null}}
 });
 $('stop').addEventListener('click',()=>{stopped=true;if(abortFn)abortFn();if(resumeFn){resumeFn();resumeFn=null}});
 
@@ -1035,12 +1041,12 @@ function updGen(){
  drawCurve();
 }
 function setF(f,fromRange){gf=Math.max(20,Math.min(16000,Math.round(f)));if(!fromRange)$('fR').value=rFromF(gf);$('fN').value=gf;updGen()}
-function startGen(){ac();stopRef();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=gf;g.gain.value=0;o.connect(g);route(g,gEar());o.start();gen={o,g};$('gPlay').textContent='Stop';updGen()}
-function stopGen(){cancelAnimationFrame(sweepRaf);sweepRaf=0;$('gSweep').textContent='Sweep 20 Hz to 16 kHz';if(!gen)return;const {o,g}=gen;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);gen=null;$('gPlay').textContent='Play'}
+function startGen(){ac();stopRef();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=gf;g.gain.value=0;o.connect(g);route(g,gEar());o.start();gen={o,g};lbl('gPlay','stop','Stop');updGen()}
+function stopGen(){cancelAnimationFrame(sweepRaf);sweepRaf=0;lbl('gSweep','ff','Sweep 20 Hz to 16 kHz');if(!gen)return;const {o,g}=gen;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);gen=null;lbl('gPlay','play','Play')}
 $('gPlay').addEventListener('click',()=>{if(testRunning)return;gen?stopGen():startGen()});
 $('gSweep').addEventListener('click',()=>{
  if(testRunning)return;if(sweepRaf){stopGen();return}
- if(!gen)startGen();const t0=performance.now(),dur=24000;$('gSweep').textContent='Stop sweep';
+ if(!gen)startGen();const t0=performance.now(),dur=24000;lbl('gSweep','stop','Stop sweep');
  const step=now=>{const p=(now-t0)/dur;if(p>=1){stopGen();return}setF(20*800**p);sweepRaf=requestAnimationFrame(step)};
  sweepRaf=requestAnimationFrame(step);
 });
