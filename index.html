@@ -200,8 +200,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
      <button id="reveal" hidden>Try to read device names</button>
      <p class="lab" id="profLab">Device profile</p>
      <select id="prof" hidden aria-hidden="true" tabindex="-1"></select>
-     <div class="dgrp" id="dgrp" aria-label="Device type"></div>
-     <div class="dlist" id="dlist" role="radiogroup" aria-labelledby="profLab"></div>
+     <div id="devPick"><div class="dgrp" id="dgrp" aria-label="Device type"></div>
+     <div class="dlist" id="dlist" role="radiogroup" aria-labelledby="profLab"></div></div>
      <p class="note" id="profNote"></p>
      <div id="hfp" class="flag" hidden>This looks like a Bluetooth headset in hands-free (call) mode. That mode cuts sound above about 4 to 8 kHz, so high-frequency results would be wrong. Close any app using the microphone, or choose the stereo output.</div>
      <div class="row" style="margin-top:14px"><button id="useDev" class="pri">Use this device</button></div>
@@ -317,6 +317,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .gen input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--acc)}
 .gen input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
 .gen label.lab{display:block;font-weight:600;margin:16px 0 4px}
+.devrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.devrow span{display:block;font-size:13px}.devrow b{font-weight:600}
+.gdev{background:light-dark(#17191e,#1c1f26);color:#f1f2f5;border-radius:16px;padding:12px;margin:-4px 0 16px}
+.phb small{font-size:.6em;margin-left:8px}
+.phrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.phrow .lab{margin-bottom:0!important}
+.chip{min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line)}
+.chip.off{visibility:hidden}
+.phval{margin:2px 0 0;font-size:15px;color:var(--mut);min-height:1.55em}
+.phval b{color:var(--ink);font-weight:600}
+.phscale{display:flex;justify-content:space-between;margin-top:-4px;font-size:13px;line-height:1.3;color:var(--mut)}
+.phscale span{text-align:center}.phscale span:first-child{text-align:left}.phscale span:last-child{text-align:right}
+.phinfo{margin-top:10px;font-size:15px}
+.phinfo summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}
+.phinfo p{margin:6px 0 0;color:var(--mut);max-width:60ch}
 .gen input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .gen input[type=number]{width:120px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .gen .seg span{border-color:var(--line)}
@@ -325,9 +340,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pre{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
 @media(max-width:520px){.pre{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pre button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
-.rd{font-size:15px;min-height:3.3em}
-.rd p{margin:0}
-.rd p.off{visibility:hidden}
+.rd{font-size:14px;line-height:1.45;min-height:2.9em;margin-top:6px}
 #cv{display:block;width:100%}
 .lim{color:var(--acc);font-weight:600}
 </style>
@@ -337,15 +350,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <p class="lede">Play any frequency at a loudness you choose, in phons. With both corrections on, every frequency should sound about equally loud.</p>
   <div class="gg">
    <div class="panel">
+    <div class="devrow"><div><span class="note">Device</span><b id="gDevName">Not chosen</b></div><button type="button" id="gDevBtn" class="chip" aria-expanded="false" aria-controls="gDevSlot">Change</button></div>
+    <div class="gdev" id="gDevSlot" hidden></div>
     <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
     <div class="stats" id="stats"></div>
-    <div class="rd" id="rd"><p class="lim off" id="limN">Limited by the output ceiling at this frequency.</p><p class="note off" id="isoN">ISO 226 has no data above 12.5 kHz, so the 12.5 kHz value is used.</p></div>
+    <div class="rd" id="rd" aria-live="polite"><span class="lim" id="limN"></span> <span class="note" id="isoN"></span></div>
     <label class="lab" for="fR">Frequency</label>
     <input type="range" id="fR" min="0" max="1000" step="1" value="500">
     <div class="row"><input type="number" id="fN" min="20" max="16000" step="1" value="1000" aria-label="Frequency in hertz"><span class="note">Hz, 20 to 16,000</span></div>
     <div class="pre" id="pre"></div>
-    <label class="lab" for="ph">Loudness <span id="phV">50</span> phon</label>
-    <input type="range" id="ph" min="20" max="80" step="1" value="50">
+    <div class="phrow"><label class="lab" for="ph">Loudness</label><button type="button" id="phReset" class="chip off">Reset to 50</button></div>
+    <p class="phval"><b id="phV">50 phon</b>, <span id="phD">like quiet conversation</span></p>
+    <input type="range" id="ph" min="20" max="80" step="1" value="50" aria-describedby="phHelp" aria-valuetext="50 phon, like quiet conversation">
+    <div class="phscale" aria-hidden="true"><span>20<br>Very quiet</span><span>50<br>Default</span><span>80<br>Loud</span></div>
+    <details class="phinfo"><summary>What is a phon?</summary><p id="phHelp">Phon measures how loud a tone sounds, not how much sound energy it has. At any frequency, 50 phon sounds as loud as a 1 kHz tone at 50 dB. With equal-loudness correction on, the app boosts bass and high treble so every frequency sounds equally loud. The levels assume you set your volume in the Volume step of the hearing test.</p></details>
     <fieldset class="seg" style="margin-top:12px"><legend>Ear</legend>
      <label><input type="radio" name="gEar" value="L"><span>Left</span></label>
      <label><input type="radio" name="gEar" value="B" checked><span>Both</span></label>
@@ -882,6 +900,8 @@ function decode(h){
 }
 /* Views and routing: #test, #generator, #history, or #hr1-... for a shared or saved result */
 let wasView=false;
+function placePicker(inGen){const pk=$('devPick');if(inGen){$('gDevSlot').appendChild(pk)}else{$('p1').insertBefore(pk,$('profNote'))}}
+$('gDevBtn').addEventListener('click',()=>{const open=$('gDevSlot').hidden;if(open)placePicker(true);$('gDevSlot').hidden=!open;$('gDevBtn').textContent=open?'Done':'Change';$('gDevBtn').setAttribute('aria-expanded',open)});
 function showView(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const d=/^hr1-/.test(h)?decode(h):null;
@@ -901,6 +921,7 @@ function showView(){
  wasView=!!view;
  hidePop();drawAg();if(S.step===4)showResults();
  if(v==='history')renderHist();
+ if(v!=='generator'){placePicker(false);$('gDevSlot').hidden=true;$('gDevBtn').textContent='Change';$('gDevBtn').setAttribute('aria-expanded','false')}
  if(v==='generator')drawCurve();
  window.scrollTo(0,0);
 }
@@ -997,14 +1018,19 @@ function genDb(f){
  const isoGain=target-spl(1000,ph),devGain=dv?-dev(f):0;
  return {db:target+REF+devGain,isoGain,devGain};
 }
+/* Loudness actually heard: invert ISO 226 for the level that reaches the ear */
+function splRaw(f,ph){return interp(F,F.map((_,i)=>lpAt(i,ph)),f)}
+function phonAt(f,L){if(L<=thr(f))return null;let lo=3,hi=110;for(let i=0;i<28;i++){const m=(lo+hi)/2;if(splRaw(f,m)<L)lo=m;else hi=m}return (lo+hi)/2}
 function updGen(){
  {const k=(gf/1000).toFixed(gf>=10000?1:2);$('fBig').textContent=gf>=1000?(sweepRaf?k:k.replace(/\.?0+$/,''))+' kHz':gf+' Hz'}
- $('phV').textContent=$('ph').value;
+ {const v=+$('ph').value,d=phDesc(v);$('phV').textContent=v+' phon';$('phD').textContent=d;$('ph').setAttribute('aria-valuetext',v+' phon, '+d);$('phReset').classList.toggle('off',v===50)}
  const {db,isoGain,devGain}=genDb(gf);const lim=db>CEIL;
  const sg=v=>(v>=0?'+':'')+v.toFixed(1);
- $('phB').textContent=$('ph').value+' phon';
+ {const ph=+$('ph').value,out=Math.min(db,CEIL),h=phonAt(gf,out-REF+(S.profile?dev(gf):0));
+  $('phB').innerHTML=h==null?'Too quiet to hear<small>target '+ph+'</small>':Math.abs(h-ph)<.5?ph+' phon':'About '+Math.round(h)+' phon<small>target '+ph+'</small>';
+  $('gDevName').textContent=S.profile?prof().n:'Not chosen, no device correction'}
  $('stats').innerHTML=[['Equal loudness',sg(isoGain)+' dB'],['Device',sg(devGain)+' dB'],['Output',Math.min(db,CEIL).toFixed(1)+' dBFS']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
- $('limN').classList.toggle('off',!lim);$('isoN').classList.toggle('off',!(gf>12500&&$('cIso').checked));
+ $('limN').textContent=lim?'Capped at the output limit.':'';$('isoN').textContent=gf>12500&&$('cIso').checked?'ISO 226 stops at 12.5 kHz, so that value is used.':'';
  if(gen){gen.o.frequency.setTargetAtTime(gf,ctx.currentTime,.015);gen.g.gain.setTargetAtTime(amp(db),ctx.currentTime,.03)}
  drawCurve();
 }
@@ -1021,6 +1047,8 @@ $('gSweep').addEventListener('click',()=>{
 $('fR').addEventListener('input',e=>setF(fFromR(+e.target.value),true));
 $('fN').addEventListener('change',e=>setF(+e.target.value||1000));
 $('ph').addEventListener('input',updGen);
+$('phReset').addEventListener('click',()=>{$('ph').value=50;updGen();$('ph').focus()});
+function phDesc(v){return v<=25?'near silent, like rustling leaves':v<=35?'like a whisper':v<=45?'like a quiet library':v<=55?'like quiet conversation':v<=65?'like normal conversation':v<=72?'like a busy street':'loud, keep listening short'}
 $('cIso').addEventListener('change',updGen);$('cDev').addEventListener('change',updGen);
 document.querySelectorAll('input[name=gEar]').forEach(r=>r.addEventListener('change',()=>{if(gen){gen.g.disconnect();route(gen.g,gEar())}}));
 $('pre').innerHTML=[125,250,500,1000,2000,4000,8000,12000].map(f=>`<button data-f="${f}">${f>=1000?f/1000+'k':f}</button>`).join('');
