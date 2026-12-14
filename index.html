@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threshold Hearing Test</title>
+<meta name="claude:search" content="Threshold Hearing Test: a browser hearing test that plays pure tones to each ear and plots your thresholds on an audiogram. Tabs for the test, a tone generator and a saved results history. Tone levels follow the ISO 226 equal-loudness contours (the modern Fletcher Munson curves) and are corrected for the frequency response of your headphones or speakers, detected from the browser where possible or chosen from a list. The audiogram can show the level corrections applied at each frequency, with a table of values. Optional age and sex add the typical range for that age (ISO 7029). Results can be shared as a link without personal details, and any point can be retested. The tone generator has equal-loudness and device corrections, a frequency sweep and a correction chart. Styled like a clinical audiometer: white page, dark console, red and blue ear markings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#121318,#eceef2);--mut:light-dark(#5d616c,#9da3ae);--line:light-dark(#dcdde2,#2a2e37);--soft:light-dark(#f6f6f4,#13161c);--r:light-dark(#d42a2a,#ff6767);--l:light-dark(#1f55d4,#6f9aff);--acc:light-dark(#b0174f,#f06292);--band:light-dark(rgba(18,19,24,.045),rgba(255,255,255,.04));--age:light-dark(#0b7a75,#3fc7bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:84px;overflow-y:scroll;scrollbar-gutter:stable}
+#vTest,#vGen,#vHist{min-height:calc(100vh - 65px);padding-top:clamp(28px,4vw,56px)}
+@media(max-width:719px){#vTest,#vGen,#vHist{min-height:calc(100vh - 57px)}html{scroll-padding-top:72px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .45em;font-weight:700;letter-spacing:-.02em}
+body{font-variant-numeric:tabular-nums}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:clamp(28px,3.4vw,36px)}h3{font-size:20px}
+p{margin:0 0 .8em}
+.band{padding-block:clamp(32px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections"><div class="navin">
+ <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="lgc"><rect width="34" height="34" rx="9"/></clipPath></defs><rect width="34" height="34" rx="9" fill="var(--acc)"/><path clip-path="url(#lgc)" d="M7 35c1-6.2 5-8.8 10-8.8s9 2.6 10 8.8z" fill="#fff" fill-opacity=".45"/><ellipse cx="17" cy="17" rx="6.6" ry="7.6" fill="#fff" fill-opacity=".45"/><path d="M8.6 18.5v-2.2a8.4 8.4 0 0 1 16.8 0v2.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="6.4" y="15.6" width="5" height="8.4" rx="2.3" fill="#fff"/><rect x="22.6" y="15.6" width="5" height="8.4" rx="2.3" fill="#fff"/></svg><span><b>Threshold</b><small>Hearing Test</small></span></div>
+ <div class="tabs">
+ <a href="#test" id="nTest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/></svg><span class="lg">Hearing Test</span><span class="sh" aria-hidden="true">Test</span></a><a href="#generator" id="nGen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-7 4.4-7 6.6 0s4.4 7 6.6 0 4.4-7 6.8 0"/></svg><span class="lg">Tone Generator</span><span class="sh" aria-hidden="true">Generator</span></a><a href="#history" id="nHist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="lg">History</span><span class="sh" aria-hidden="true">History</span></a>
+ </div>
+</div></nav>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:880px){.top{grid-template-columns:minmax(0,1fr)}}
+.lede{max-width:60ch;color:var(--mut);font-size:clamp(17px,1.6vw,19px);line-height:1.5}
+.warn{display:inline-block;border-left:4px solid var(--acc);padding:4px 0 4px 12px;font-size:15px;margin-bottom:22px}
+.con{background:light-dark(#17191e,#1c1f26);color:#f1f2f5;border:1px solid #2a2e37;border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -24px rgba(0,0,0,.45);padding:clamp(18px,2.4vw,28px);--mut:#a8aeb9;--line:#353944}
+@media(min-width:881px){.con{position:sticky;top:85px}}
+.con select{width:100%;min-height:48px;border-radius:12px;background:#262932;color:#f1f2f5;border:1.5px solid #474c59;padding:0 12px}
+.steps{display:flex;list-style:none;margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid #2a2e37}
+.steps li{flex:1;position:relative;display:flex}
+.steps li+li::after{content:"";position:absolute;top:12px;left:calc(-50% + 18px);right:calc(50% + 18px);height:2px;background:#353944}
+.steps li:has(.done,[aria-current=step])+li::after{background:#f1f2f5}
+.steps li:has(button:not(.done):not([aria-current=step]))::after{background:#353944}
+.steps button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:52px;padding:0;border:0;border-radius:10px;font-size:13px;font-weight:600;color:#6b717d}
+.steps button::before{content:attr(data-n);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #474c59;font-size:13px;background:light-dark(#17191e,#1c1f26)}
+.steps button.done{color:#f1f2f5}
+.steps button.done::before{content:"\2713";border-color:#f1f2f5;background:#f1f2f5;color:#17191e}
+.steps button[aria-current=step]{color:#f1f2f5}
+.steps button[aria-current=step]::before{border-color:#f06292;background:#f06292;color:#17191e}
+.con label.lab{display:block;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0 0 14px}
+.seg legend{font-weight:600;margin-bottom:6px;padding:0}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #474c59;font-size:15px;cursor:pointer}
+.seg input:checked+span{background:#f1f2f5;color:#1b1d23;border-color:#f1f2f5}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.outs{display:grid;gap:6px;margin:10px 0}
+.outs label{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1.5px solid #474c59;border-radius:12px;cursor:pointer;font-size:15px}
+.outs input{width:18px;height:18px;accent-color:#f06292}
+.flag{background:#3a2430;border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
+.chk{margin:10px 0 16px;padding-left:20px;font-size:15px}
+.chk li{margin-bottom:4px}
+.hear{display:block;width:min(240px,62vw);aspect-ratio:1;margin:18px auto;border-radius:50%;border:2px solid #f06292;background:#2a1620;color:#f1f2f5;font-size:22px;font-weight:700;box-shadow:0 0 0 10px rgba(240,98,146,.08);transition:transform .08s,background .08s}
+.hear:hover{background:#3a1d2c}
+.hear.hit{transform:scale(.95);background:#f06292;color:#17191e}
+.prog{height:4px;background:#353944;border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;width:0;background:#f06292;transition:width .3s}
+.fb{min-height:1.5em;text-align:center;color:#a8aeb9}
+.pta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 14px}
+.pta div{background:#22252d;border:1px solid #2f333d;border-radius:14px;padding:12px 14px}
+.pta b{display:block;font-size:30px;line-height:1.1}
+.pta small{color:#a8aeb9;font-size:13px}
+.fig{position:relative;background:var(--soft);border-radius:20px;padding:clamp(14px,2vw,22px)}
+.fig .scroll{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.fig .scroll.end{-webkit-mask-image:none;mask-image:none}
+.fig svg{display:block;width:100%}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.con input[type=number]{width:130px;min-height:48px;border-radius:12px;background:#262932;color:#f1f2f5;border:1.5px solid #474c59;padding:0 12px}
+.who{margin:0 0 6px}
+.hit{cursor:pointer;fill:transparent}
+.hit:hover,.hit:focus-visible{fill:var(--acc);fill-opacity:.16;outline:none}
+.pop{position:absolute;z-index:5;width:250px;background:#1b1d23;color:#f1f2f5;border-radius:16px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.pop p{margin:0 0 10px;font-size:15px}
+.nav{position:sticky;top:0;z-index:20;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.navin{max-width:1240px;margin:0 auto;height:64px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;flex:none;color:var(--ink)}
+.brand svg{width:34px;height:34px;flex:none;display:block}
+.brand b{display:block;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.brand small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
+.tabs{display:flex;align-items:stretch;gap:4px;height:100%;padding-left:28px;border-left:1px solid var(--line);margin-block:0;height:64px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.nav a{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;line-height:1}
+.nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a::before{content:"";position:absolute;inset:12px 2px;border-radius:10px;background:transparent;z-index:-1;transition:background .15s}
+.nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:transparent}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::before{background:var(--soft)}
+.nav a:focus-visible{outline:none}
+.nav a:focus-visible::before{outline:3px solid var(--acc);outline-offset:-1px}
+.nav a[aria-current=page]{color:var(--ink)}
+.nav a[aria-current=page] svg{stroke:var(--acc)}
+.nav a[aria-current=page]::after{background:var(--acc)}
+.nav .sh{display:none}
+@media(max-width:719px){
+ .navin{height:56px;gap:12px}
+ .brand small{display:none}
+ .brand svg{width:30px;height:30px}
+ .brand b{font-size:17px}
+ .tabs{height:56px;padding-left:0;border-left:0;margin-left:auto;gap:0}
+ .nav a{flex-direction:column;justify-content:center;gap:4px;padding:0 9px;font-size:12px;min-width:52px}
+ .nav a::before{inset:5px 1px}
+ .nav a::after{left:8px;right:8px}
+ .nav .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .nav .sh{display:inline}
+}
+@media(max-width:340px){.brand b{display:none}}
+.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}
+.hc{background:var(--soft);border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start}
+.hc svg{width:100%;height:auto;display:block}
+.hc h3{font-size:18px;margin:0}
+.hc .meta{font-size:14px;color:var(--mut);margin:0}
+.hc .pp{display:flex;gap:22px;font-size:14px;color:var(--mut)}
+.hc .pp b{display:block;font-size:24px;line-height:1.1}
+.hc .row button{min-height:40px;padding:0 14px;font-size:15px}
+.hc .cl{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin:0}
+.trend{background:var(--soft);border-radius:20px;padding:clamp(14px,2vw,22px);margin-top:20px}
+.sbar{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px;margin-top:8px}
+.sbar i{display:block;height:14px;border-radius:7px;background:var(--acc)}
+.sbar.p i{background:var(--mut)}
+.sbar span:last-child{text-align:end;color:var(--mut);font-size:14px}
+#sleepSum h3{font-size:17px;margin:18px 0 2px}
+.trend h2{font-size:22px;margin:0 0 8px}
+#trendSvg{display:block;width:100%;height:220px}
+#shUrl{width:100%;min-height:44px;border-radius:10px;background:#262932;color:#f1f2f5;border:1.5px solid #474c59;padding:0 10px;margin-top:10px}
+#ageCmp p{margin:0 0 8px;font-size:15px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 6px;font-size:14px;color:var(--ink)}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg svg{width:28px;height:14px;flex:none;display:block}
+.tog2{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:4px}
+.tog2 input{width:20px;height:20px;accent-color:var(--acc)}
+.scroll{overflow-x:auto}
+.cort{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cort th,.cort td{padding:6px 7px;text-align:end;border-bottom:1px solid var(--line);font-weight:400}
+.cort thead th{color:var(--mut);font-size:13px}
+.cort th:first-child{text-align:start;position:sticky;left:0;background:var(--soft);font-weight:600}
+.cort .sk{color:var(--mut)}
+.ex{display:inline-block;margin-bottom:6px;font-size:13px;background:var(--soft);padding:3px 10px;border-radius:999px;color:var(--mut)}
+</style>
+<header class="band" id="vTest">
+ <div class="wrap">
+  <h1>Hearing Test</h1>
+  <p class="lede">Pure tones, one ear at a time. Each tone is levelled to the ISO 226 equal-loudness contours and corrected for your headphones or speakers, so normal hearing lands near the 0 dB line at every frequency.</p>
+  <p class="warn">Start with your volume low. Tones are capped below full scale, but your device volume decides how loud that is.</p>
+  <div class="top">
+   <section class="con" aria-label="Test console">
+    <ol class="steps" id="steps">
+     <li><button id="s1" data-n="1" aria-current="step">Device</button></li>
+     <li><button id="s2" data-n="2">Volume</button></li>
+     <li><button id="s3" data-n="3">Test</button></li>
+     <li><button id="s4" data-n="4">Results</button></li>
+    </ol>
+
+    <div id="p1">
+     <h3>What Are You Listening On?</h3>
+     <p id="detMsg">Checking which audio output your browser reports…</p>
+     <div class="outs" id="outs"></div>
+     <button id="reveal" hidden>Try to read device names</button>
+     <label class="lab" for="prof">Device profile</label>
+     <select id="prof"></select>
+     <p class="note" id="profNote"></p>
+     <div id="hfp" class="flag" hidden>This looks like a Bluetooth headset in hands-free (call) mode. That mode cuts sound above about 4 to 8 kHz, so high-frequency results would be wrong. Close any app using the microphone, or choose the stereo output.</div>
+     <div class="row" style="margin-top:14px"><button id="useDev" class="pri">Use this device</button></div>
+    </div>
+
+    <div id="p2" hidden>
+     <h3>Set Your Volume Once</h3>
+     <p>Play the reference tone and adjust your system volume until it sounds like quiet conversation: clear and comfortable, never loud. Leave the volume there for the rest of the test.</p>
+     <div class="row"><button id="refB">Play reference tone</button><button id="refL">Left only</button><button id="refR">Right only</button></div>
+     <p class="note" id="refNote" style="margin-top:8px">Use Left only and Right only to check that your channels are not swapped.</p>
+     <ul class="chk">
+      <li>Find a quiet room. Background noise masks the faint tones.</li>
+      <li>Turn off spatial audio, EQ, loudness equalisation and sound enhancements.</li>
+      <li>Noise cancelling can stay on. Turn transparency mode off.</li>
+      <li>On iPhone, switch off silent mode, or web audio may be muted.</li>
+     </ul>
+     <button id="calOk" class="pri">Volume is set</button>
+    </div>
+
+    <div id="p3" hidden>
+     <div id="opts">
+      <fieldset class="seg" id="earSet"><legend>Ears</legend>
+       <label><input type="radio" name="ear" value="RL" checked><span>Right, then left</span></label>
+       <label><input type="radio" name="ear" value="R"><span>Right only</span></label>
+       <label><input type="radio" name="ear" value="L"><span>Left only</span></label>
+      </fieldset>
+      <p class="note" id="spkNote" hidden>Speakers reach both ears at once, so this tests both ears together.</p>
+      <fieldset class="seg"><legend>Frequencies</legend>
+       <label><input type="radio" name="set" value="quick"><span>Quick, 5 tones</span></label>
+       <label><input type="radio" name="set" value="std" checked><span>Standard, 250 Hz to 8 kHz</span></label>
+       <label><input type="radio" name="set" value="ext"><span>Extended, 125 Hz to 12.5 kHz</span></label>
+      </fieldset>
+      <div class="who" id="who">
+       <label class="lab" for="age">Age, optional</label>
+       <input type="number" id="age" min="5" max="110" inputmode="numeric" placeholder="Years">
+       <fieldset class="seg" style="margin-top:12px"><legend>Sex, optional (age norms differ by sex)</legend>
+        <label><input type="radio" name="sex" value="f"><span>Female</span></label>
+        <label><input type="radio" name="sex" value="m"><span>Male</span></label>
+        <label><input type="radio" name="sex" value="x" checked><span>Not given</span></label>
+       </fieldset>
+       <fieldset class="seg" style="margin-top:2px"><legend>Last night’s sleep, optional</legend>
+        <label><input type="radio" name="sleep" value="w"><span>Well</span></label>
+        <label><input type="radio" name="sleep" value="o"><span>Okay</span></label>
+        <label><input type="radio" name="sleep" value="p"><span>Badly</span></label>
+        <label><input type="radio" name="sleep" value="" checked><span>Skip</span></label>
+       </fieldset>
+       <p class="note" style="margin-top:-6px">Age and sex draw the typical range for your age on the chart. Sleep is saved with this test so History can compare good and bad nights. It never goes into share links. All of this is stored only in this browser.</p>
+      </div>
+      <p id="howP">Press the button or Space as soon as you hear a tone, however faint. Each tone is three short beeps at a random moment. Late or extra presses are ignored.</p>
+      <button id="start" class="pri">Start test</button>
+      <p class="note" id="skipNote" style="margin-top:10px"></p>
+     </div>
+     <div id="live" hidden>
+      <p id="progT" style="margin:0;font-weight:600">Right ear, 1 kHz</p>
+      <div class="prog"><i id="progB"></i></div>
+      <button class="hear" id="hear">I hear it</button>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="row" style="justify-content:center"><button id="pause">Pause</button><button id="stop">Stop</button></div>
+     </div>
+    </div>
+
+    <div id="p4" hidden>
+     <h3 id="resH">Your Results</h3>
+     <div class="pta" id="pta"></div>
+     <div id="ageCmp"></div>
+     <div id="flags"></div>
+     <p class="note">These are relative hearing levels from an uncalibrated system, anchored to the volume you set. They show the shape of your hearing and any difference between ears. They are not a clinical diagnosis.</p>
+     <div id="shCtl" hidden>
+      <p class="note" id="shInfo"></p>
+      <div class="row"><button id="shCopy">Copy link</button><button id="closeShare" class="pri">Back to my test</button></div>
+      <p class="note" id="shCopied" aria-live="polite"></p>
+     </div>
+     <div id="ownCtl">
+     <p class="note">Tap a point on the chart to retest that tone.</p>
+     <label class="tog2"><input type="checkbox" id="shAge" checked> Include age group and sex in the share link</label>
+     <div class="row"><button id="share">Copy share link</button><button id="copy">Copy as text</button><button id="again" class="pri">Test again</button></div>
+     <input id="shUrl" readonly hidden aria-label="Share link">
+     <p class="note" id="copied" aria-live="polite"></p>
+     <p class="note">The link holds only the hearing levels, the device type and, if ticked, a five-year age group and sex. It has no names, dates or device names. <span id="accNote">To open it, people need access to this page, which you grant from Share on claude.ai.</span></p>
+     </div>
+    </div>
+   </section>
+
+   <figure class="fig" style="margin:0">
+    <span class="ex" id="exTag">Example audiogram. Your results will replace it.</span>
+    <svg id="ag" role="img" aria-label="Audiogram: hearing level by frequency for each ear, with the level corrections applied at each frequency"></svg>
+    <div class="leg" id="agLeg"></div>
+    <div class="pop" id="pop" hidden role="dialog" aria-label="Retest this tone"><p id="popT"></p><div class="row"><button id="popGo" class="pri">Retest this tone</button><button id="popX">Close</button></div></div>
+    <label class="tog2"><input type="checkbox" id="showCor" checked> Show level corrections</label>
+    <div class="scroll" id="corWrap"><table class="cort" id="cort"></table></div>
+    <p class="note" id="corNote" style="margin-top:6px"></p>
+    <figcaption>Right ear: red circles. Left ear: blue crosses. Both ears (speakers): black squares. Lower means a louder tone was needed; an arrow means no response at the highest safe level. Correction lines use the same scale: lower means more level was added, relative to 1 kHz. Shaded columns are frequencies this device cannot play loudly enough, so they are skipped. With an age entered, the teal band shows the middle 8 in 10 people of that age and sex, and its line is the median (ISO 7029 medians; the spread is approximate).</figcaption>
+   </figure>
+  </div>
+ </div>
+</header>
+
+<style>
+.gen{background:var(--soft)}
+.gg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:880px){.gg{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.2vw,24px)}
+.rtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.freq{font-size:clamp(48px,7vw,72px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.phb{font-size:clamp(20px,2.4vw,28px);font-weight:500;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.stats div{border-top:1px solid var(--line);padding-top:8px}
+.stats small{display:block;font-size:13px;color:var(--mut)}
+.stats b{font-size:clamp(17px,1.8vw,20px);font-weight:600;white-space:nowrap}
+.gen input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+.gen input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.gen input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.gen input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--acc)}
+.gen input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.gen label.lab{display:block;font-weight:600;margin:16px 0 4px}
+.gen input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.gen input[type=number]{width:120px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.gen .seg span{border-color:var(--line)}
+.gen .seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pre button{min-height:36px;padding:0 11px;font-size:14px;border-color:var(--line)}
+.rd{font-size:15px}
+#cv{display:block;width:100%}
+.lim{color:var(--acc);font-weight:600}
+</style>
+<section class="band gen" id="vGen" hidden>
+ <div class="wrap">
+  <h1>Tone Generator</h1>
+  <p class="lede">Play any frequency at a loudness you choose, in phons. With both corrections on, every frequency should sound about equally loud.</p>
+  <div class="gg">
+   <div class="panel">
+    <div class="rtop"><span class="freq" id="fBig">1 kHz</span><span class="phb" id="phB">50 phon</span></div>
+    <div class="stats" id="stats"></div>
+    <div class="rd" id="rd"></div>
+    <label class="lab" for="fR">Frequency</label>
+    <input type="range" id="fR" min="0" max="1000" step="1" value="500">
+    <div class="row"><input type="number" id="fN" min="20" max="16000" step="1" value="1000" aria-label="Frequency in hertz"><span class="note">Hz, 20 to 16,000</span></div>
+    <div class="pre" id="pre"></div>
+    <label class="lab" for="ph">Loudness <span id="phV">50</span> phon</label>
+    <input type="range" id="ph" min="20" max="80" step="1" value="50">
+    <fieldset class="seg" style="margin-top:12px"><legend>Ear</legend>
+     <label><input type="radio" name="gEar" value="L"><span>Left</span></label>
+     <label><input type="radio" name="gEar" value="B" checked><span>Both</span></label>
+     <label><input type="radio" name="gEar" value="R"><span>Right</span></label>
+    </fieldset>
+    <label class="tog"><input type="checkbox" id="cIso" checked> Equal-loudness correction (ISO 226)</label>
+    <label class="tog"><input type="checkbox" id="cDev" checked> Device correction</label>
+    <div class="row" style="margin-top:12px"><button id="gPlay" class="pri">Play</button><button id="gSweep">Sweep 20 Hz to 16 kHz</button></div>
+   </div>
+   <figure style="margin:0">
+    <svg id="cv" role="img" aria-label="Level corrections across frequency"></svg>
+    <figcaption class="note" id="cvCap">Level added at each frequency, relative to 1 kHz.</figcaption>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<style>
+.how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(18px,3vw,36px)}
+.how .cols>div{border-top:2px solid var(--ink);padding-top:16px}
+.how h3{margin-top:0}
+.how p{max-width:38ch;color:var(--mut);font-size:17px}
+</style>
+<section class="band" id="vHist" hidden>
+ <div class="wrap">
+  <h1>Results History</h1>
+  <p class="lede">Each completed test is saved in this browser only, as the same anonymised code a share link uses, plus the date and your sleep answer. Open a test to see it on the audiogram.</p>
+  <div class="trend" id="trend" hidden><h2>Average Hearing Level Over Time, 0.5 to 4 kHz</h2><svg id="trendSvg" role="img" aria-label="Average hearing level per ear across saved tests"></svg><p class="note" id="trendNote" hidden>Hollow points mark tests after a bad night’s sleep.</p><div id="sleepSum"></div></div>
+  <div class="hlist" id="hlist"></div>
+  <p class="note" id="hEmpty" hidden>No saved tests yet. Finish a test and it will appear here.</p>
+ </div>
+</section>
+
+<section class="band how" id="vHow">
+ <div class="wrap">
+  <h2>How the Levels Are Set</h2>
+  <div class="cols">
+   <div>
+    <h3>Equal Loudness, Not Equal Power</h3>
+    <p>Fletcher and Munson showed in 1933 that the ear needs far more sound pressure at low and very high frequencies to hear the same loudness. Their curves were refined into ISO 226, and this app computes its 2003 contours directly.</p>
+    <p>In the test, each tone sits on the ISO 226 hearing threshold curve plus the test level, so 0 dB is the faintest tone a young, normal ear hears at that frequency. The tone generator uses the full contour for the loudness you choose.</p>
+   </div>
+   <div>
+    <h3>Your Device’s Own Curve</h3>
+    <p>Earbuds and laptop speakers lose bass and treble. The app reads your output name where the browser allows it, matches it to a profile, and adds back the missing level (up to 24 dB). If it cannot tell, it asks you.</p>
+    <p>Frequencies a device cannot reproduce within that range, such as 125 Hz on a phone speaker, are skipped rather than guessed. Profiles are typical averages; fit and seal can move earbud bass by 10 dB or more.</p>
+   </div>
+   <div>
+    <h3>The Search for Each Threshold</h3>
+    <p>A simplified version of the Hughson-Westlake method that audiologists use: the level drops 10 dB after each tone you hear and rises 5 dB after each one you miss. Your threshold is the lowest level you hear twice on the way up.</p>
+    <p>1 kHz is tested twice per ear as a consistency check. If your results show a gap of 15 dB or more between ears, or levels above 25 dB, a hearing check with an audiologist is worth booking.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const lg=Math.log10;
+
+/* ISO 226:2003 */
+const F=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500];
+const AF=[.532,.506,.480,.455,.432,.409,.387,.367,.349,.330,.315,.301,.288,.276,.267,.259,.253,.250,.246,.244,.243,.243,.243,.242,.242,.245,.254,.271,.301];
+const LU=[-31.6,-27.2,-23.0,-19.1,-15.9,-13.0,-10.3,-8.1,-6.2,-4.5,-3.1,-2.0,-1.1,-0.4,0.0,0.3,0.5,0.0,-2.7,-4.1,-1.0,1.7,2.5,1.2,-2.1,-7.1,-11.2,-10.7,-3.1];
+const TF=[78.5,68.7,59.5,51.1,44.0,37.5,31.5,26.5,22.1,17.9,14.4,11.4,8.6,6.2,4.4,3.0,2.2,2.4,3.5,1.7,-1.3,-4.2,-6.0,-5.4,-1.5,6.0,12.6,13.9,12.3];
+function interp(xs,ys,x){const n=xs.length;if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];let i=1;while(xs[i]<x)i++;const t=(lg(x)-lg(xs[i-1]))/(lg(xs[i])-lg(xs[i-1]));return ys[i-1]+t*(ys[i]-ys[i-1])}
+function lpAt(i,ph){const A=4.47e-3*(10**(0.025*ph)-1.15)+(0.4*10**((TF[i]+LU[i])/10-9))**AF[i];return 10/AF[i]*lg(A)-LU[i]+94}
+const cCache={};
+const contour=ph=>cCache[ph]||(cCache[ph]=F.map((_,i)=>lpAt(i,ph)));
+const spl=(f,ph)=>interp(F,contour(ph),f);
+const thr=f=>interp(F,TF,f);
+
+/* Device profiles: deviation from a neutral target, dB */
+const DF=[31.5,63,125,250,500,1000,2000,3000,4000,6000,8000,10000,12500,16000];
+const P=[
+ {id:'flat',g:'Other',k:'head',n:'Neutral or unknown (no correction)',r:[0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+ {id:'studio',g:'Headphones',k:'head',n:'Open-back studio (HD 600, DT 990 and similar)',r:[-6,-3,-2,-1,0,0,1,2,0,-2,-1,-3,-5,-9]},
+ {id:'anc',g:'Headphones',k:'head',n:'Noise-cancelling over-ear (Sony WH-1000X, Bose QC)',r:[3,4,4,3,1,0,0,-2,-3,-4,-5,-7,-9,-14]},
+ {id:'airpodsmax',g:'Headphones',k:'head',n:'AirPods Max',r:[2,3,3,2,0,0,0,-1,-2,-3,-4,-6,-8,-12]},
+ {id:'beats',g:'Headphones',k:'head',n:'Bass-heavy consumer (Beats and similar)',r:[4,6,6,4,1,0,0,-1,-2,-4,-6,-8,-10,-15]},
+ {id:'closed',g:'Headphones',k:'head',n:'Other closed-back headphones',r:[-2,0,1,1,0,0,0,0,-1,-3,-4,-6,-8,-12]},
+ {id:'airpodspro',g:'Earbuds',k:'ear',n:'AirPods Pro',r:[2,2,2,1,0,0,2,3,1,-2,-4,-8,-12,-18]},
+ {id:'airpods',g:'Earbuds',k:'ear',n:'AirPods (non-Pro, open fit)',r:[-20,-14,-8,-4,-1,0,1,2,0,-3,-6,-9,-12,-18]},
+ {id:'sealed',g:'Earbuds',k:'ear',n:'Sealed earbuds with tips (Galaxy Buds, Pixel Buds, Jabra, IEMs)',r:[0,1,1,1,0,0,2,3,1,-2,-5,-8,-12,-18]},
+ {id:'open',g:'Earbuds',k:'ear',n:'Wired open earbuds (EarPods style)',r:[-24,-15,-6,-3,-1,0,2,3,1,-2,-5,-8,-12,-18]},
+ {id:'macbook',g:'Speakers',k:'spk',n:'MacBook speakers',r:[-40,-30,-20,-12,-5,0,1,0,-1,-3,-5,-8,-12,-20]},
+ {id:'laptop',g:'Speakers',k:'spk',n:'Other laptop speakers',r:[-45,-35,-25,-16,-7,0,2,1,-1,-4,-7,-10,-15,-25]},
+ {id:'phone',g:'Speakers',k:'spk',n:'Phone or tablet speaker',r:[-50,-40,-30,-20,-9,0,3,2,0,-3,-6,-10,-15,-25]},
+ {id:'desk',g:'Speakers',k:'spk',n:'Desktop speakers or studio monitors',r:[-15,-6,-3,-1,0,0,0,0,0,-1,-2,-3,-4,-8]},
+ {id:'bt',g:'Speakers',k:'spk',n:'Portable Bluetooth speaker',r:[-35,-22,-12,-5,-1,0,1,0,-1,-3,-5,-8,-12,-20]},
+ {id:'tv',g:'Speakers',k:'spk',n:'TV or monitor speakers (HDMI)',r:[-35,-22,-10,-5,-2,0,1,0,-2,-4,-6,-9,-12,-20]}
+];
+const byId=id=>P.find(p=>p.id===id);
+const RULES=[
+ [/airpods pro/i,'airpodspro'],[/airpods max/i,'airpodsmax'],[/airpods/i,'airpods'],
+ [/wh-?1000|bose|quietcomfort|\bqc ?\d|momentum|px[78]|xm[3-6]/i,'anc'],
+ [/wf-?1000|galaxy buds|pixel buds|jabra|buds|studio buds|powerbeats|earbud|soundcore|liberty|\biem\b/i,'sealed'],
+ [/beats/i,'beats'],
+ [/\bhd ?[4-8]\d0|\bdt ?[789]\d0|\bk ?7\d\d|ath-?m\d|hifiman|sundara|\bsr\d{2,3}/i,'studio'],
+ [/macbook.*speaker|speaker.*macbook/i,'macbook'],
+ [/iphone|ipad|phone speaker|earpiece/i,'phone'],
+ [/hdmi|displayport|\btv\b|television/i,'tv'],
+ [/jbl|ue boom|soundlink|sonos|charge \d|flip \d/i,'bt']
+];
+const MAXBOOST=24, REF=-85, CEIL=-3;
+/* REF: assumed mapping of the volume step, where -30 dBFS sounds like about 55 dB SPL */
+
+let S={profile:'',sink:'',earMode:'RL',set:'std',step:1,maxStep:1,conf:'none',age:0,sex:'x'};
+let view=null,viewEntry=null,pendingRe=null,calDone=false,popAt=null,corPrev=true,hist=[];
+try{hist=JSON.parse(localStorage.getItem('htt1h')||'[]')||[]}catch(e){hist=[]}
+function saveHist(){try{localStorage.setItem('htt1h',JSON.stringify(hist))}catch(e){}}
+let ctx=null,merger=null,results=null,stopped=false,paused=false,resumeFn=null,cur=null,abortFn=null,refNode=null,gen=null,sweepRaf=0;
+const prof=()=>byId(S.profile)||P[0];
+const dev=f=>interp(DF,prof().r,f);
+const isSpk=()=>prof().k==='spk';
+
+try{const s=JSON.parse(localStorage.getItem('htt1')||'{}');if(s.profile&&byId(s.profile))S.saved=s.profile;if(s.results)results=s.results;if(s.age)S.age=+s.age;if(s.sex)S.sex=s.sex}catch(e){}
+function save(){try{localStorage.setItem('htt1',JSON.stringify({profile:S.profile,results,age:S.age,sex:S.sex}))}catch(e){}}
+
+/* Audio */
+function ac(){
+ if(!ctx){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  merger=ctx.createChannelMerger(2);merger.connect(ctx.destination);
+  if(S.sink&&ctx.setSinkId)ctx.setSinkId(S.sink).catch(()=>{});
+ }
+ if(ctx.state!=='running')ctx.resume();
+ return ctx;
+}
+function route(node,ear){if(ear!=='R')node.connect(merger,0,0);if(ear!=='L')node.connect(merger,0,1)}
+const amp=db=>10**(Math.min(db,CEIL)/20);
+
+/* Step 1: device */
+const sel=$('prof');
+sel.innerHTML='<option value="">Choose your device</option>'+['Headphones','Earbuds','Speakers','Other'].map(g=>`<optgroup label="${g}">`+P.filter(p=>p.g===g).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')+'</optgroup>').join('');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function match(label){
+ for(const [re,id] of RULES)if(re.test(label))return {id,conf:'high'};
+ if(/speaker/i.test(label))return {id:/mac/i.test(label)?'macbook':'laptop',conf:'weak'};
+ return {id:'',conf:'none'};
+}
+let outs=[];
+async function detect(){
+ const msg=$('detMsg');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){return noDetect('This browser does not share its audio outputs.')}
+ let list=[];
+ try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput')}catch(e){}
+ outs=list;
+ if(!list.length)return noDetect('This browser does not list its audio outputs (Safari and Firefox keep them private).');
+ if(list.every(d=>!d.label)){$('reveal').hidden=false;return noDetect('Your browser lists '+list.length+' output'+(list.length>1?'s':'')+' but hides their names until you allow microphone access.')}
+ $('reveal').hidden=true;
+ const def=list.find(d=>d.deviceId==='default')||list[0];
+ const clean=l=>l.replace(/^(Default|Communications)\s*-\s*/i,'');
+ const named=list.filter(d=>d.deviceId!=='default'&&d.deviceId!=='communications');
+ const canSink=!!(window.AudioContext&&AudioContext.prototype.setSinkId);
+ if(canSink&&named.length>1){
+  $('outs').innerHTML='<p class="note" style="margin:0">Play through:</p>'+named.map((d,i)=>`<label><input type="radio" name="out" value="${i}" ${clean(def.label)===d.label?'checked':''}> ${esc(d.label)}</label>`).join('');
+  $('outs').querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{const d=named[+r.value];S.sink=d.deviceId;if(ctx&&ctx.setSinkId)ctx.setSinkId(d.deviceId).catch(()=>{});applyLabel(d.label)}));
+ }else $('outs').innerHTML='';
+ applyLabel(clean(def.label));
+}
+function applyLabel(label){
+ const m=match(label);S.conf=m.conf;
+ $('hfp').hidden=!/hands-?free|headset|\bhfp\b/i.test(label);
+ const q='“'+esc(label)+'”';
+ if(m.conf==='high'){$('detMsg').innerHTML='Your browser reports '+q+'. This matches the profile below, and its correction is applied. Change it if it is wrong.'}
+ else if(m.conf==='weak'){$('detMsg').innerHTML='Your browser reports '+q+'. That could be built-in or external speakers, so check the profile below.'}
+ else{$('detMsg').innerHTML='Your browser reports '+q+', which does not say what is plugged in. Which device are you listening on?'}
+ setProfile(m.id||(S.conf==='none'?S.saved||'':''));
+}
+function noDetect(why){
+ S.conf='none';$('detMsg').textContent=why+' Which device are you listening on?';
+ setProfile(S.saved||'');
+}
+function setProfile(id){
+ S.profile=id;sel.value=id;
+ $('useDev').disabled=!id;
+ const p=byId(id);
+ $('profNote').textContent=!p?'Choose the closest match. Its correction curve appears on the Tone Generator tab.':p.k==='spk'?'Speakers: both ears are tested together and the room adds its own colour.':S.saved===id&&S.conf==='none'?'Remembered from your last visit.':'';
+ save();drawCurve();updGen();drawAg();
+}
+sel.addEventListener('change',()=>{S.conf='user';setProfile(sel.value)});
+$('reveal').addEventListener('click',async()=>{
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());$('reveal').hidden=true;detect()}
+ catch(e){$('reveal').hidden=true;$('detMsg').textContent='Device names cannot be read in this window. Choose your device below.'}
+});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{const before=S.profile;detect().then(()=>{if(S.profile!==before&&S.step>1){$('detMsg').textContent+=' Your output changed, so set the volume again.';setStep(1)}})});
+$('useDev').addEventListener('click',()=>{ac();S.maxStep=Math.max(S.maxStep,2);setStep(2)});
+
+/* Steps */
+function setStep(n){
+ S.step=n;hidePop();
+ if(n===4)$('p4').insertBefore($('who'),$('flags'));
+ if(n===3)$('opts').insertBefore($('who'),$('howP'));
+ for(let i=1;i<=4;i++){$('p'+i).hidden=i!==n;const b=$('s'+i);b.toggleAttribute('aria-current',false);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('done',i<n||i<=S.maxStep&&i!==n);b.disabled=i>S.maxStep}
+ if(n!==2)stopRef();
+ if(n===2){const s=isSpk();$('refL').hidden=s;$('refR').hidden=s;$('refNote').hidden=s}
+ if(n===3)prepTest();
+ if(n===4)showResults();
+ if(!testRunning){const v=n===4&&results&&!view?results.sleep||'':S.nextSleep||'';const r=document.querySelector(`input[name=sleep][value="${v}"]`);if(r)r.checked=true}
+ $('who').hidden=!!view;
+}
+[1,2,3,4].forEach(i=>$('s'+i).addEventListener('click',()=>{if(i<=S.maxStep&&!testRunning)setStep(i)}));
+
+/* Step 2: reference tone */
+function stopRef(){if(refNode){const {o,g}=refNode;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);refNode=null}['refB','refL','refR'].forEach(id=>$(id).classList.remove('pri'))}
+function playRef(ear,id){
+ const was=refNode&&refNode.ear===ear;stopRef();if(was)return;
+ ac();stopGen();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1000;g.gain.value=0;o.connect(g);route(g,ear);
+ g.gain.setTargetAtTime(amp(-30),ctx.currentTime,.03);o.start();refNode={o,g,ear};$(id).classList.add('pri');
+}
+$('refB').addEventListener('click',()=>playRef('B','refB'));
+$('refL').addEventListener('click',()=>playRef('L','refL'));
+$('refR').addEventListener('click',()=>playRef('R','refR'));
+$('calOk').addEventListener('click',()=>{stopRef();calDone=true;S.maxStep=Math.max(S.maxStep,3);const p=pendingRe;pendingRe=null;if(p&&p.full){setStep(3);run();return}if(p){retest(p.e,p.f);return}setStep(3)});
+
+/* Step 3: test */
+const ORDER={quick:[1000,2000,4000,1000,500],std:[1000,2000,3000,4000,6000,8000,1000,500,250],ext:[1000,2000,3000,4000,6000,8000,10000,12500,1000,500,250,125]};
+const canPlay=f=>-dev(f)<=MAXBOOST;
+const testDb=(f,L)=>thr(f)+L+REF-dev(f);
+const maxHL=f=>Math.min(90,Math.floor((CEIL-(thr(f)+REF-dev(f)))/5)*5);
+let testRunning=false;
+function prepTest(){
+ const s=isSpk();$('earSet').hidden=s;$('spkNote').hidden=!s;
+ const set=document.querySelector('input[name=set]:checked').value;
+ const skip=[...new Set(ORDER[set])].filter(f=>!canPlay(f));
+ $('skipNote').textContent=skip.length?'Skipped because this device cannot play them loudly enough: '+skip.map(fmtF).join(', ')+'.':'';
+}
+document.querySelectorAll('input[name=set]').forEach(r=>r.addEventListener('change',prepTest));
+const fmtF=f=>f>=1000?(f/1000)+' kHz':f+' Hz';
+const EARN={R:'Right ear',L:'Left ear',B:'Both ears'};
+
+function present(ear,f,a){
+ return new Promise(res=>{
+  let phase='wait',tStart=0,timer=0;
+  const wait=()=>1000+Math.random()*1800;
+  const finish=h=>{clearTimeout(timer);cur=null;abortFn=null;res(h)};
+  const play=()=>{
+   phase='tone';const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=0;o.connect(g);route(g,ear);
+   tStart=ctx.currentTime+.05;let t=tStart;
+   for(let k=0;k<3;k++){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.025);g.gain.setValueAtTime(a,t+.195);g.gain.linearRampToValueAtTime(0,t+.22);t+=.4}
+   o.start(tStart);o.stop(t+.05);o.onended=()=>g.disconnect();
+   timer=setTimeout(()=>finish(false),(t-ctx.currentTime+1.6+(ctx.outputLatency||0))*1000);
+  };
+  cur=()=>{
+   if(phase==='tone'&&ctx.currentTime>=tStart-.02){finish(true);return true}
+   return false;
+  };
+  abortFn=()=>finish(null);
+  timer=setTimeout(play,wait());
+ });
+}
+const STOP={};
+async function pres(ear,f,L){
+ for(;;){
+  if(stopped)throw STOP;
+  if(paused)await new Promise(r=>resumeFn=r);
+  if(stopped)throw STOP;
+  const h=await present(ear,f,amp(testDb(f,L)));
+  if(h===null){if(stopped)throw STOP;continue}
+  return h;
+ }
+}
+async function thresh(ear,f){
+ const mx=maxHL(f),mn=-10;
+ let L=Math.min(30,mx),h;
+ for(;;){h=await pres(ear,f,L);if(h)break;if(L>=mx)return {nr:1,v:mx};L=Math.min(L+10,mx)}
+ const asc={};let prevMiss=false,n=0,maxMiss=0,low=L;
+ L=Math.max(mn,L-10);
+ while(n++<24){
+  h=await pres(ear,f,L);
+  if(h)low=Math.min(low,L);
+  if(prevMiss||L===mn){const a=asc[L]||(asc[L]={h:0});if(h&&++a.h>=2)return {v:L}}
+  if(h){L=Math.max(mn,L-10);prevMiss=false}
+  else{if(L>=mx&&++maxMiss>=2)return {nr:1,v:mx};L=Math.min(mx,L+5);prevMiss=true}
+ }
+ return {v:low,est:1};
+}
+async function run(){
+ if(!S.profile){setStep(1);return}
+ if(!calDone){pendingRe={full:1};S.maxStep=Math.max(S.maxStep,2);ac();setStep(2);return}
+ S.earMode=isSpk()?'B':document.querySelector('input[name=ear]:checked').value;
+ const set=document.querySelector('input[name=set]:checked').value;
+ const ears=S.earMode==='RL'?['R','L']:[S.earMode];
+ const fs=ORDER[set].filter(canPlay),jobs=[];
+ for(const e of ears)for(const f of fs)jobs.push([e,f]);
+ await session(jobs,set);
+}
+function retest(e,f){return session([[e,f]],null)}
+async function session(jobs,set){
+ const fresh=set!=null,prev=results;
+ ac();stopGen();stopRef();
+ if(fresh){results={date:new Date().toLocaleString(),profile:prof().n,pid:S.profile,set,R:{},L:{},B:{},re:{},sleep:S.nextSleep||''};S.nextSleep=''}
+ stopped=false;paused=false;testRunning=true;
+ S.maxStep=Math.max(S.maxStep,3);setStep(3);
+ $('opts').hidden=true;$('live').hidden=false;$('pause').textContent='Pause';drawAg();
+ const total=jobs.length,seen={R:new Set(),L:new Set(),B:new Set()};let done=0;
+ try{
+  for(const [ear,f] of jobs){
+   const rp=fresh&&seen[ear].has(f);
+   $('progT').textContent=(fresh?'':'Retest: ')+EARN[ear]+', '+fmtF(f)+(rp?' (repeat check)':'');
+   $('progB').style.width=(done/total*100)+'%';$('fb').textContent='Listen…';
+   const r=await thresh(ear,f);
+   if(rp){results.re[ear]={a:results[ear][f].v,b:r.v};if(!r.nr&&r.v<results[ear][f].v)results[ear][f]=r}
+   else{results[ear][f]=r;seen[ear].add(f);if(!fresh&&f===1000&&results.re)delete results.re[ear]}
+   done++;drawAg();
+  }
+  delete results.fa;recordHist();save();testRunning=false;
+  $('progB').style.width='100%';S.maxStep=4;showResults();setStep(4);drawAg();
+ }catch(e){
+  testRunning=false;if(e!==STOP)throw e;
+  $('fb').textContent='Stopped.';results=prev;save();drawAg();
+  if(!fresh&&results){S.maxStep=4;showResults();setStep(4)}
+ }
+ $('opts').hidden=false;$('live').hidden=true;
+}
+$('start').addEventListener('click',run);
+function press(){
+ if(!cur)return;const ok=cur();
+ const b=$('hear');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110);
+ if(ok)$('fb').textContent='Got it.';
+}
+$('hear').addEventListener('pointerdown',e=>{e.preventDefault();press()});
+$('hear').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();press()}});
+document.addEventListener('keydown',e=>{if(testRunning&&(e.code==='Space'||e.key===' ')){e.preventDefault();if(!e.repeat)press()}});
+$('pause').addEventListener('click',()=>{
+ if(!paused){paused=true;if(abortFn)abortFn();$('pause').textContent='Resume';$('fb').textContent='Paused. The current tone will repeat when you resume.'}
+ else{paused=false;$('pause').textContent='Pause';$('fb').textContent='Listen…';if(resumeFn){resumeFn();resumeFn=null}}
+});
+$('stop').addEventListener('click',()=>{stopped=true;if(abortFn)abortFn();if(resumeFn){resumeFn();resumeFn=null}});
+
+/* Step 4: results */
+const PTAF=[500,1000,2000,4000];
+function pta(a,b){const D=b===undefined?results:a,ear=b===undefined?a:b;const v=PTAF.map(f=>D[ear][f]).filter(Boolean);if(!v.length)return null;return v.reduce((s,r)=>s+r.v,0)/v.length}
+function cat(v){return v<=25?'Normal range':v<=40?'Mild loss range':v<=55?'Moderate loss range':v<=70?'Moderately severe loss range':'Severe loss range'}
+const earsOf=D=>['R','L','B'].filter(e=>D&&Object.keys(D[e]||{}).length);
+function earsIn(){return earsOf(results)}
+const sexTxt=x=>x==='f'?', female':x==='m'?', male':'';
+const fmtDate=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+function showResults(){
+ const D=view||results;if(!D)return;
+ const es=earsOf(D),sh=!!view;
+ $('pta').innerHTML=es.map(e=>{const v=pta(D,e);return `<div><small>${EARN[e]}, average 0.5 to 4 kHz</small><b style="color:${e==='R'?'#ff6767':e==='L'?'#6f9aff':'#f1f2f5'}">${v==null?'n/a':Math.round(v)+' dB'}</b><small>${v==null?'':cat(v)}</small></div>`}).join('');
+ const fl=[];
+ if(es.includes('R')&&es.includes('L')){const a=pta(D,'R'),b=pta(D,'L');if(a!=null&&b!=null&&Math.abs(a-b)>=15)fl.push('The ears differ by '+Math.round(Math.abs(a-b))+' dB on average. An uneven result like this is worth checking with an audiologist.')}
+ for(const e of es){const r=D.re&&D.re[e];if(r&&Math.abs(r.a-r.b)>10)fl.push(EARN[e]+': the two 1 kHz checks differ by '+Math.abs(r.a-r.b)+' dB, so treat this ear\u2019s results as rough.')}
+ const hf=es.some(e=>{const v=D[e][4000];return v&&!v.nr&&v.v-Math.min(...[1000,2000].map(f=>D[e][f]?D[e][f].v:99))>=20});
+ if(hf)fl.push('There is a dip at 4 kHz compared with 1 to 2 kHz. This pattern is often linked to noise exposure.');
+ $('flags').innerHTML=fl.map(t=>`<p class="flag">${esc(t)}</p>`).join('');
+ const age=curAge();
+ $('ageCmp').innerHTML=age?cmp(D,age,curSex(),ageTxt()).map(t=>`<p>${esc(t)}</p>`).join(''):sh?'':'<p class="note">Add your age below to compare with typical hearing for your age.</p>';
+ $('ownCtl').hidden=sh;$('shCtl').hidden=!sh;$('who').hidden=sh;
+ if(sh){
+  const dev=byId(D.pid).n;
+  $('resH').textContent=(viewEntry?'Saved Result, '+(viewEntry.t?fmtDate(viewEntry.t):viewEntry.label||''):'Shared Result');
+  $('shInfo').textContent='Tested on '+dev+', '+(D.ag?'age '+D.ag+' to '+(D.ag+4):'age not given')+sexTxt(D.sex)+'. Level corrections are off; switch them on under the chart.';
+  $('shCopied').textContent='';
+ }else $('resH').textContent='Your Results, '+results.profile;
+}
+$('copy').addEventListener('click',async()=>{
+ const es=earsIn();const fs=[...new Set(es.flatMap(e=>Object.keys(results[e]).map(Number)))].sort((a,b)=>a-b);
+ const t=['Threshold hearing test, '+results.date,'Device: '+results.profile,'Relative hearing level, dB (uncalibrated)','Hz\t'+es.map(e=>EARN[e]).join('\t'),...fs.map(f=>f+'\t'+es.map(e=>{const r=results[e][f];return r?(r.nr?'>'+r.v:r.v):'-'}).join('\t')),'Average 0.5 to 4 kHz\t'+es.map(e=>{const v=pta(e);return v==null?'-':Math.round(v)}).join('\t')].join('\n');
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Copy was blocked here. Select the numbers on screen instead.'}
+});
+$('again').addEventListener('click',()=>setStep(3));
+
+/* Audiogram */
+const AGF=[125,250,500,1000,2000,3000,4000,6000,8000,10000,12500];
+const fS=f=>f>=1000?(f/1000)+'k':String(f);
+const EX={R:{250:{v:5},500:{v:5},1000:{v:10},2000:{v:10},3000:{v:15},4000:{v:30},6000:{v:20},8000:{v:15}},L:{250:{v:10},500:{v:5},1000:{v:5},2000:{v:15},3000:{v:20},4000:{v:35},6000:{v:25},8000:{v:20}},B:{}};
+/* ISO 7029:2000 median age deviation, alpha in dB per year squared */
+const A7F=[125,250,500,1000,1500,2000,3000,4000,6000,8000];
+const A7M=[.003,.003,.0035,.004,.0055,.007,.0115,.016,.018,.022];
+const A7W=[.003,.003,.0035,.004,.005,.006,.0075,.009,.012,.015];
+function norm(f,age,sex){
+ if(!age||f>8000)return null;
+ const Y=Math.min(80,Math.max(18,age)),a=sex==='m'?interp(A7F,A7M,f):sex==='f'?interp(A7F,A7W,f):(interp(A7F,A7M,f)+interp(A7F,A7W,f))/2;
+ const md=a*(Y-18)**2;
+ return {md,hi:md+1.282*(7+.445*md),lo:md-1.282*(5+.356*md)};
+}
+function cmp(data,age,sex,al){
+ if(!age)return [];
+ const who='age '+al+(sex==='f'?', female':sex==='m'?', male':'');
+ return ['R','L','B'].filter(e=>Object.keys(data[e]||{}).length).map(e=>{
+  const fs=PTAF.filter(f=>data[e][f]);if(!fs.length)return null;
+  const d=Math.round(fs.reduce((t,f)=>t+data[e][f].v-norm(f,age,sex).md,0)/fs.length);
+  const out=AGF.filter(f=>f<=8000&&data[e][f]&&data[e][f].v>norm(f,age,sex).hi);
+  return EARN[e]+': '+(d===0?'level with':Math.abs(d)+' dB '+(d<0?'better than':'worse than'))+' the median for '+who+' (average of 0.5 to 4 kHz). '+(out.length?'Worse than 9 in 10 people that age at '+out.map(fmtF).join(', ')+'.':'Within the range of the middle 8 in 10 people that age at every frequency tested.');
+ }).filter(Boolean);
+}
+const ap=()=>view?(byId(view.pid)||P[0]):prof();
+const hasP=()=>view?true:!!S.profile;
+const curAge=()=>view?view.age:S.age;
+const curSex=()=>view?view.sex:S.sex;
+const ageTxt=()=>view?view.ag+' to '+(view.ag+4):String(S.age);
+function drawAg(){
+ const svg=$('ag'),W=svg.clientWidth||600,H=Math.max(300,Math.min(520,Math.round(W*.74)));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const cor=$('showCor').checked,age=curAge(),sex=curSex();
+ const m={l:46,r:16,t:30,b:10},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const x=f=>m.l+Math.log2(f/125)/Math.log2(100)*iw,y=d=>m.t+(d+10)/100*ih,cy=v=>y(Math.max(-10,Math.min(90,v)));
+ const bands=[[25,40,'Mild'],[40,55,'Moderate'],[55,70,'Mod. severe'],[70,90,'Severe']];
+ let s=bands.map(([a,b,n],i)=>`<rect x="${m.l}" y="${y(a)}" width="${iw}" height="${y(b)-y(a)}" fill="var(--band)" opacity="${.45+i*.3}"/><text x="${m.l+6}" y="${y(b)-6}" font-size="12" fill="var(--mut)">${n}</text>`).join('');
+ s+=`<text x="${m.l+6}" y="${y(25)-6}" font-size="12" fill="var(--mut)">Normal</text>`;
+ for(let d=-10;d<=90;d+=10)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(d)}" y2="${y(d)}" stroke="var(--line)" stroke-width="${d===0?1.6:1}"/><text x="${m.l-8}" y="${y(d)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${d}</text>`;
+ const maj=[[125,'125'],[250,'250'],[500,'500'],[1000,'1k'],[2000,'2k'],[4000,'4k'],[8000,'8k']];
+ maj.forEach(([f,t])=>s+=`<line x1="${x(f)}" x2="${x(f)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${x(f)}" y="${m.t-10}" text-anchor="middle" font-size="12" fill="var(--mut)">${t}</text>`);
+ [3000,6000,12500].forEach(f=>s+=`<line x1="${x(f)}" x2="${x(f)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-dasharray="3 4"/>`);
+ s+=`<text x="2" y="${m.t-12}" text-anchor="start" font-size="12" fill="var(--mut)">dB</text>`;
+ const N=90,fs=[...Array(N)].map((_,i)=>125*100**(i/(N-1))),lab=[];
+ const pl=(arr,fn,c,w,d,o)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="6 4"':''} opacity="${o}" points="${arr.map(f=>x(f).toFixed(1)+','+cy(fn(f)).toFixed(1)).join(' ')}"/>`;
+ if(age){
+  const fa=[...fs.filter(f=>f<8000),8000],nn=fa.map(f=>norm(f,age,sex));
+  s+=`<polygon points="${fa.map((f,i)=>x(f).toFixed(1)+','+cy(nn[i].hi).toFixed(1)).join(' ')} ${fa.map((f,i)=>x(f).toFixed(1)+','+cy(nn[i].lo).toFixed(1)).reverse().join(' ')}" fill="var(--age)" opacity=".16"/>`;
+  s+=pl(fa,f=>norm(f,age,sex).md,'var(--age)',2.2,0,1);
+  lab.push(['Typical range, age '+ageTxt(),'age']);
+ }
+ if(cor){
+  const pr=ap(),hp=hasP(),dv=f=>hp?-interp(DF,pr.r,f):0,cw=Math.max(14,iw*.035);
+  if(AGF.some(f=>dv(f)>MAXBOOST))lab.push(['Not playable on this device','skip']);
+  AGF.filter(f=>dv(f)>MAXBOOST).forEach(f=>s+=`<rect x="${x(f)-cw/2}" y="${m.t}" width="${cw}" height="${ih}" fill="var(--acc)" opacity=".13"/>`);
+  const iso=f=>thr(f)-thr(1000),tot=f=>iso(f)+dv(f);
+  s+=pl(fs,tot,'var(--acc)',3.5,0,.32)+pl(fs,iso,'var(--acc)',1.5,1,.6)+(hp?pl(fs,dv,'var(--mut)',1.5,1,.6):'');
+  lab.push(['Equal-loudness correction','iso']);if(hp)lab.push(['Device correction','dev']);lab.push(['Total correction','tot']);
+ }
+ const ears=[];const data=view||results||EX;const col={R:'var(--r)',L:'var(--l)',B:'var(--ink)'};let hits='';
+ const own=!view&&results&&!testRunning;
+ for(const e of ['B','L','R']){
+  const pts=Object.keys(data[e]||{}).map(Number).sort((a,b)=>a-b).map(f=>({f,...data[e][f]}));if(!pts.length)continue;
+  const c=col[e];s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map(p=>x(p.f)+','+y(p.v)).join(' ')}"/>`;
+  for(const p of pts){const X=x(p.f),Y=y(p.v);
+   s+=e==='R'?`<circle cx="${X}" cy="${Y}" r="7.5" fill="var(--soft)" stroke="${c}" stroke-width="2.6"/>`:e==='L'?`<path d="M${X-6.5} ${Y-6.5}L${X+6.5} ${Y+6.5}M${X+6.5} ${Y-6.5}L${X-6.5} ${Y+6.5}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`:`<rect x="${X-6}" y="${Y-6}" width="12" height="12" fill="var(--soft)" stroke="${c}" stroke-width="2.6"/>`;
+   if(p.nr)s+=`<path d="M${X+(e==='L'?-4:4)} ${Y+8}l${e==='L'?-8:8} 12m0 0l-1-6m1 6l-6-2" stroke="${c}" stroke-width="2" fill="none"/>`;
+   if(own)hits+=`<circle class="hit" cx="${X}" cy="${Y}" r="16" data-e="${e}" data-f="${p.f}" tabindex="0" role="button" aria-label="${EARN[e]}, ${fmtF(p.f)}, ${p.v} dB. Retest this tone"/>`;
+  }
+  ears.unshift([e==='R'?'Right ear':e==='L'?'Left ear':'Both ears',e]);
+ }
+ svg.innerHTML=s+hits;
+ const SW={R:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--r)" stroke-width="2.5"/><circle cx="14" cy="7" r="4.5" fill="var(--soft)" stroke="var(--r)" stroke-width="2.2"/>',
+  L:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--l)" stroke-width="2.5"/><path d="M10 3l8 8M18 3l-8 8" stroke="var(--l)" stroke-width="2.6" stroke-linecap="round"/>',
+  B:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--ink)" stroke-width="2.5"/><rect x="10" y="3" width="8" height="8" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.2"/>',
+  age:'<rect x="1" y="1" width="26" height="12" rx="2" fill="var(--age)" opacity=".2"/><line x1="1" x2="27" y1="7" y2="7" stroke="var(--age)" stroke-width="2.2"/>',
+  iso:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="5 3" opacity=".75"/>',
+  dev:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--mut)" stroke-width="1.8" stroke-dasharray="5 3"/>',
+  tot:'<line x1="1" x2="27" y1="7" y2="7" stroke="var(--acc)" stroke-width="4" opacity=".4" stroke-linecap="round"/>',
+  skip:'<rect x="9" y="0" width="10" height="14" fill="var(--acc)" opacity=".18"/>'};
+ $('agLeg').innerHTML=[...ears,...lab].map(([t,k])=>`<span><svg viewBox="0 0 28 14" aria-hidden="true">${SW[k]}</svg>${esc(t)}</span>`).join('');
+ $('exTag').hidden=!!(view||results);
+ corTable();
+}
+function corTable(){
+ const on=$('showCor').checked;$('corWrap').hidden=!on;$('corNote').hidden=!on;if(!on)return;
+ const pr=ap(),hp=hasP(),dv=f=>hp?-interp(DF,pr.r,f):0;
+ const sg=v=>(v>=0?'+':'')+Math.round(v);
+ const row=(h,fn)=>`<tr><th scope="row">${h}</th>${AGF.map(f=>`<td>${fn(f)}</td>`).join('')}</tr>`;
+ $('cort').innerHTML=`<thead><tr><th>dB added</th>${AGF.map(f=>`<th>${fS(f)}</th>`).join('')}</tr></thead><tbody>`
+  +row('Equal loudness',f=>sg(thr(f)-thr(1000)))
+  +row('Device',f=>hp?sg(dv(f)):'none')
+  +row('Total',f=>dv(f)<=MAXBOOST?`<b>${sg(thr(f)-thr(1000)+dv(f))}</b>`:'<span class="sk">skipped</span>')+'</tbody>';
+ let t;
+ if(view)t='Level corrections for '+pr.n+', the device used for this result.';
+ else{t='Level corrections for '+(hp?pr.n:'your device, once you choose one')+'. The equal-loudness correction follows the ISO 226 hearing threshold curve, the quiet end of the Fletcher Munson family.';
+  if(results&&results.profile&&S.profile&&results.profile!==pr.n)t+=' Your results were measured with '+results.profile+'.';}
+ $('corNote').textContent=t;scrollCue();
+}
+
+/* Retest popover */
+function hidePop(){$('pop').hidden=true;popAt=null}
+function openPop(el){
+ const e=el.dataset.e,f=+el.dataset.f,r=results&&results[e][f];if(!r)return;
+ popAt={e,f};
+ let t=EARN[e]+', '+fmtF(f)+': '+(r.nr?'no response at '+r.v:r.v)+' dB.',can=true;
+ if(S.profile&&results.pid&&results.pid!==S.profile)t+=' Measured with '+results.profile+'; your current device is '+prof().n+'.';
+ if(!S.profile)t+=' Choose your device first.';
+ else if(isSpk()&&e!=='B'){can=false;t+=' Your current device is a speaker, which cannot test one ear on its own.'}
+ else if(!canPlay(f)){can=false;t+=' Your current device cannot play this tone loudly enough.'}
+ $('popT').textContent=t;$('popGo').disabled=!can;
+ $('popGo').textContent=calDone?'Retest this tone':'Set volume, then retest';
+ const pop=$('pop'),svg=$('ag'),X=+el.getAttribute('cx'),Y=+el.getAttribute('cy');
+ pop.hidden=false;
+ pop.style.left=Math.max(0,Math.min(svg.clientWidth-pop.offsetWidth,X-pop.offsetWidth/2))+'px';
+ pop.style.top=(svg.offsetTop+Y+20)+'px';
+ $('popGo').disabled?$('popX').focus():$('popGo').focus();
+}
+$('ag').addEventListener('click',ev=>{const h=ev.target.closest&&ev.target.closest('.hit');if(h)openPop(h);else hidePop()});
+$('ag').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('hit')){ev.preventDefault();openPop(ev.target)}});
+$('popX').addEventListener('click',hidePop);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hidePop()});
+$('popGo').addEventListener('click',()=>{
+ const p=popAt;hidePop();if(!p||testRunning)return;
+ if(calDone){retest(p.e,p.f);return}
+ pendingRe=p;
+ if(!S.profile){setStep(1);return}
+ ac();S.maxStep=Math.max(S.maxStep,2);setStep(2);
+});
+
+/* Share link: #hr1-<device><sex><age group><levels>, letters and digits only */
+const B62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+let embedded=true;try{embedded=window.self!==window.top}catch(e){}
+/* Inside the claude.ai viewer the page runs in a frame, so links point at the artifact; hosted on its own (e.g. GitHub Pages) they point at this page */
+const SHARE_BASE=embedded?'https://claude.ai/artifact/VXXSFLG2KMCvV2zNwaBKGX':location.origin+location.pathname;
+if(!embedded)$('accNote').hidden=true;
+function encode(R,age,sex){
+ let c='';for(const e of ['R','L','B'])for(const f of AGF){const v=R[e]&&R[e][f];c+=B62[v?(v.nr?22:1)+Math.round((Math.max(-10,Math.min(90,v.v))+10)/5):0]}
+ const pid=R.pid||(P.find(p=>p.n===R.profile)||P[0]).id;
+ const g=age?Math.min(95,Math.floor(age/5)*5):0;
+ return 'hr1-'+B62[Math.max(0,P.findIndex(p=>p.id===pid))]+(g?sex||'x':'x')+String(g).padStart(2,'0')+c;
+}
+function recordHist(){
+ if(!results||!earsIn().length)return;
+ let h=results.hid&&hist.find(x=>x.id===results.hid);
+ if(!h){h={id:Date.now().toString(36),t:Date.now()};results.hid=h.id;hist.unshift(h)}
+ h.code=encode(results,S.age,S.sex);h.sleep=results.sleep||'';saveHist();
+}
+function decode(h){
+ const m=/^hr1-([0-9a-zA-Z])([fmx])(\d\d)([0-9a-zA-Z]{33})$/.exec(h);if(!m)return null;
+ const p=P[B62.indexOf(m[1])];if(!p)return null;
+ const g=+m[3],d={pid:p.id,sex:m[2],ag:g,age:g?g+2:0,R:{},L:{},B:{}};
+ let i=0;for(const e of ['R','L','B'])for(const f of AGF){const k=B62.indexOf(m[4][i++]);if(k>42)return null;if(k)d[e][f]=k>=22?{nr:1,v:(k-22)*5-10}:{v:(k-1)*5-10}}
+ return d;
+}
+/* Views and routing: #test, #generator, #history, or #hr1-... for a shared or saved result */
+let wasView=false;
+function showView(){
+ let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+ const d=/^hr1-/.test(h)?decode(h):null;
+ const v=d?'test':h==='generator'?'generator':h==='history'?'history':'test';
+ if(v!=='test'&&testRunning)$('stop').click();
+ if(v!=='generator')stopGen();
+ if(v!=='test')stopRef();
+ $('vTest').hidden=v!=='test';$('vGen').hidden=v!=='generator';$('vHist').hidden=v!=='history';$('vHow').hidden=v==='history';
+ [['nTest','test'],['nGen','generator'],['nHist','history']].forEach(([id,n])=>{if(n===v)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')});
+ view=d;viewEntry=d?hist.find(x=>x.code===h)||null:null;
+ $('steps').hidden=!!view;
+ {const solo=!!view&&!viewEntry;$('nGen').hidden=solo;$('nHist').hidden=solo}
+ if(view&&!wasView){corPrev=$('showCor').checked;$('showCor').checked=false}
+ if(!view&&wasView){$('showCor').checked=corPrev}
+ if(view)setStep(4);
+ else if(wasView)setStep(results&&S.maxStep>=4?4:1);
+ wasView=!!view;
+ hidePop();drawAg();if(S.step===4)showResults();
+ if(v==='history')renderHist();
+ if(v==='generator')drawCurve();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showView);
+$('closeShare').addEventListener('click',()=>{location.hash='test'});
+async function copyText(u,okEl,msg){try{await navigator.clipboard.writeText(u);okEl.textContent=msg}catch(e){okEl.textContent='Copy was blocked here. Here is the link: '+u}}
+$('shCopy').addEventListener('click',()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}copyText(SHARE_BASE+'#'+h,$('shCopied'),'Link copied.')});
+$('share').addEventListener('click',async()=>{
+ if(!results)return;const u=SHARE_BASE+'#'+encode(results,$('shAge').checked?S.age:0,S.sex);$('shUrl').value=u;$('shUrl').hidden=false;
+ try{await navigator.clipboard.writeText(u);$('copied').textContent='Share link copied.'}catch(e){$('copied').textContent='Copy was blocked here, so the link is in the box above. Select it and copy it.';$('shUrl').select()}
+});
+
+/* History */
+function mini(D){
+ const W=300,H=120,x=f=>8+Math.log2(f/125)/Math.log2(100)*(W-16),y=d=>8+(d+10)/100*(H-16);
+ let s=`<rect x="8" y="${y(25)}" width="${W-16}" height="${y(90)-y(25)}" fill="var(--band)"/><line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+ const col={R:'var(--r)',L:'var(--l)',B:'var(--ink)'};
+ for(const e of ['B','L','R']){const pts=Object.keys(D[e]||{}).map(Number).sort((a,b)=>a-b);if(!pts.length)continue;
+  s+=`<polyline fill="none" stroke="${col[e]}" stroke-width="2.2" points="${pts.map(f=>x(f).toFixed(1)+','+y(D[e][f].v).toFixed(1)).join(' ')}"/>`+pts.map(f=>`<circle cx="${x(f).toFixed(1)}" cy="${y(D[e][f].v).toFixed(1)}" r="3" fill="${col[e]}"/>`).join('');}
+ return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+}
+function renderHist(){
+ const items=hist.map(h=>({h,d:decode(h.code||'')})).filter(o=>o.d);
+ $('hEmpty').hidden=items.length>0;
+ $('hlist').innerHTML=items.map(({h,d},i)=>{
+  const es=earsOf(d);
+  return `<article class="hc"><h3>${esc(h.t?fmtDate(h.t):h.label||'Earlier Test')}</h3>
+  <p class="meta">${esc(byId(d.pid).n)}${d.ag?esc(', age '+d.ag+' to '+(d.ag+4)):''}${esc(sexTxt(d.sex))}${h.sleep?', slept '+SLP[h.sleep]:''}${h.id===(results&&results.hid)?', latest':''}</p>
+  ${mini(d)}
+  <div class="pp">${es.map(e=>{const v=pta(d,e);return `<span>${EARN[e]}<b style="color:${e==='R'?'var(--r)':e==='L'?'var(--l)':'var(--ink)'}">${v==null?'n/a':Math.round(v)+' dB'}</b></span>`}).join('')}</div>
+  <div class="row"><button data-a="open" data-i="${esc(h.id)}" class="pri">Open</button><button data-a="copy" data-i="${esc(h.id)}">Copy link</button><button data-a="del" data-i="${esc(h.id)}">Delete</button></div>
+  <p class="cl" id="cl-${esc(h.id)}"></p></article>`}).join('');
+ drawTrend();
+}
+$('hlist').addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-a]');if(!b)return;const h=hist.find(x=>x.id===b.dataset.i);if(!h)return;
+ if(b.dataset.a==='open'){location.hash=h.code;return}
+ if(b.dataset.a==='copy')copyText(SHARE_BASE+'#'+h.code,$('cl-'+h.id),'Link copied. It holds only the result code, not the date.');
+ if(b.dataset.a==='del'){if(b.dataset.c){hist=hist.filter(x=>x!==h);saveHist();renderHist()}else{b.dataset.c=1;b.textContent='Tap again to delete'}}
+});
+const SLP={w:'well',o:'okay',p:'badly'};
+function drawTrend(){
+ const svg=$('trendSvg'),pts=hist.map(h=>({t:h.t||0,sl:h.sleep||'',d:decode(h.code||'')})).filter(o=>o.d).sort((a,b)=>a.t-b.t);
+ $('trend').hidden=pts.length<2;if(pts.length<2)return;
+ const W=svg.clientWidth||600,H=Math.max(180,Math.min(260,Math.round(W*.32)));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const series=['R','L','B'].map(e=>({e,v:pts.map(p=>pta(p.d,e))})).filter(o=>o.v.some(v=>v!=null));
+ const all=series.flatMap(o=>o.v).filter(v=>v!=null);
+ const lo=Math.min(-10,Math.floor(Math.min(...all)/10)*10),hi=Math.max(30,Math.ceil(Math.max(...all)/10)*10);
+ const m={l:40,r:56,t:12,b:28},x=i=>m.l+(pts.length===1?0:i/(pts.length-1))*(W-m.l-m.r),y=v=>m.t+(v-lo)/(hi-lo)*(H-m.t-m.b);
+ let s='';for(let v=lo;v<=hi;v+=10)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+ const dl=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+ s+=`<text x="${m.l}" y="${H-8}" font-size="12" fill="var(--mut)">${esc(dl(pts[0].t))}</text><text x="${W-m.r}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mut)">${esc(dl(pts[pts.length-1].t))}</text>`;
+ const col={R:'var(--r)',L:'var(--l)',B:'var(--ink)'};
+ for(const o of series){const P2=o.v.map((v,i)=>v==null?null:[x(i),y(v),pts[i].sl]).filter(Boolean);
+  s+=`<polyline fill="none" stroke="${col[o.e]}" stroke-width="2.5" points="${P2.map(p=>p.join(',')).join(' ')}"/>`+P2.map(p=>p[2]==='p'?`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--soft)" stroke="${col[o.e]}" stroke-width="2.2"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col[o.e]}"/>`).join('');
+  const lp=P2[P2.length-1];s+=`<text x="${lp[0]+8}" y="${lp[1]+4}" font-size="13" font-weight="600" fill="${col[o.e]}">${o.e==='R'?'Right':o.e==='L'?'Left':'Both'}</text>`}
+ svg.innerHTML=s;
+ $('trendNote').hidden=!pts.some(p=>p.sl==='p');
+ const g={};for(const p of pts){if(!p.sl)continue;const v=earsOf(p.d).map(e=>pta(p.d,e)).filter(v=>v!=null);if(!v.length)continue;(g[p.sl]=g[p.sl]||[]).push(v.reduce((a,b)=>a+b,0)/v.length)}
+ const ks=['w','o','p'].filter(k=>g[k]);
+ if(ks.length<2){$('sleepSum').innerHTML=ks.length?'<p class="note">Answer the sleep question on a few more tests, after both good and bad nights, to compare them here.</p>':'';return}
+ const av=k=>g[k].reduce((a,b)=>a+b,0)/g[k].length,mx=Math.max(10,...ks.map(av));
+ const d=g.w&&g.p?Math.round(av('p')-av('w')):null;
+ $('sleepSum').innerHTML=`<h3>${d==null?'Average by Sleep':d>0?'About '+d+' dB Worse After a Bad Night':d<0?'About '+(-d)+' dB Better After a Bad Night':'No Difference After a Bad Night'}</h3><p class="note" style="margin:0">Average of both ears across 0.5 to 4 kHz. A longer bar means louder tones were needed. More tests in each group make this more reliable.</p>`+
+  ks.map(k=>`<div class="sbar ${k}"><span>Slept ${SLP[k]}</span><span><i style="width:${Math.max(2,Math.max(0,av(k)+10)/(mx+10)*100)}%"></i></span><span>${Math.round(av(k))} dB, ${g[k].length} test${g[k].length>1?'s':''}</span></div>`).join('');
+}
+const trObs=new ResizeObserver(drawTrend);trObs.observe($('trendSvg'));
+
+/* Age and sex */
+function setWho(){
+ const a=Math.round(+$('age').value);S.age=a>=5&&a<=110?a:0;
+ S.sex=(document.querySelector('input[name=sex]:checked')||{}).value||'x';
+ if(results&&results.hid){recordHist()}
+ save();drawAg();if(results&&S.step===4)showResults();
+}
+$('age').addEventListener('input',setWho);
+document.querySelectorAll('input[name=sex]').forEach(r=>r.addEventListener('change',setWho));
+document.querySelectorAll('input[name=sleep]').forEach(r=>r.addEventListener('change',()=>{
+ const v=r.value;if(S.step===4&&results&&!view){results.sleep=v;recordHist();save()}else S.nextSleep=v;
+}));
+$('showCor').addEventListener('change',drawAg);
+function scrollCue(){const w=$('corWrap');w.classList.toggle('end',w.scrollLeft+w.clientWidth>=w.scrollWidth-2)}
+$('corWrap').addEventListener('scroll',scrollCue);
+const agObs=new ResizeObserver(drawAg);agObs.observe($('ag'));
+
+/* Tone generator */
+const fFromR=v=>Math.round(20*800**(v/1000));
+const rFromF=f=>Math.round(Math.log(f/20)/Math.log(800)*1000);
+let gf=1000;
+function gEar(){return document.querySelector('input[name=gEar]:checked').value}
+function genDb(f){
+ const ph=+$('ph').value,iso=$('cIso').checked,dv=$('cDev').checked&&S.profile;
+ const target=iso?spl(f,ph):spl(1000,ph);
+ const isoGain=target-spl(1000,ph),devGain=dv?-dev(f):0;
+ return {db:target+REF+devGain,isoGain,devGain};
+}
+function updGen(){
+ $('fBig').textContent=(gf>=1000?(gf/1000).toFixed(gf>=10000?1:2).replace(/\.?0+$/,'')+' kHz':gf+' Hz');
+ $('phV').textContent=$('ph').value;
+ const {db,isoGain,devGain}=genDb(gf);const lim=db>CEIL;
+ const sg=v=>(v>=0?'+':'')+v.toFixed(1);
+ $('phB').textContent=$('ph').value+' phon';
+ $('stats').innerHTML=[['Equal loudness',sg(isoGain)+' dB'],['Device',sg(devGain)+' dB'],['Output',Math.min(db,CEIL).toFixed(1)+' dBFS']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ $('rd').innerHTML=(lim?'<span class="lim">Limited by the output ceiling at this frequency.</span>':'')+(gf>12500&&$('cIso').checked?'<span class="note"> ISO 226 has no data above 12.5 kHz, so the 12.5 kHz value is used.</span>':'');
+ if(gen){gen.o.frequency.setTargetAtTime(gf,ctx.currentTime,.015);gen.g.gain.setTargetAtTime(amp(db),ctx.currentTime,.03)}
+ drawCurve();
+}
+function setF(f,fromRange){gf=Math.max(20,Math.min(16000,Math.round(f)));if(!fromRange)$('fR').value=rFromF(gf);$('fN').value=gf;updGen()}
+function startGen(){ac();stopRef();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=gf;g.gain.value=0;o.connect(g);route(g,gEar());o.start();gen={o,g};$('gPlay').textContent='Stop';updGen()}
+function stopGen(){cancelAnimationFrame(sweepRaf);sweepRaf=0;$('gSweep').textContent='Sweep 20 Hz to 16 kHz';if(!gen)return;const {o,g}=gen;g.gain.setTargetAtTime(0,ctx.currentTime,.02);o.stop(ctx.currentTime+.15);gen=null;$('gPlay').textContent='Play'}
+$('gPlay').addEventListener('click',()=>{if(testRunning)return;gen?stopGen():startGen()});
+$('gSweep').addEventListener('click',()=>{
+ if(testRunning)return;if(sweepRaf){stopGen();return}
+ if(!gen)startGen();const t0=performance.now(),dur=24000;$('gSweep').textContent='Stop sweep';
+ const step=now=>{const p=(now-t0)/dur;if(p>=1){stopGen();return}setF(20*800**p);sweepRaf=requestAnimationFrame(step)};
+ sweepRaf=requestAnimationFrame(step);
+});
+$('fR').addEventListener('input',e=>setF(fFromR(+e.target.value),true));
+$('fN').addEventListener('change',e=>setF(+e.target.value||1000));
+$('ph').addEventListener('input',updGen);
+$('cIso').addEventListener('change',updGen);$('cDev').addEventListener('change',updGen);
+document.querySelectorAll('input[name=gEar]').forEach(r=>r.addEventListener('change',()=>{if(gen){gen.g.disconnect();route(gen.g,gEar())}}));
+$('pre').innerHTML=[125,250,500,1000,2000,4000,8000,12000].map(f=>`<button data-f="${f}">${f>=1000?f/1000+'k':f}</button>`).join('');
+$('pre').addEventListener('click',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f)setF(+f)});
+
+function drawCurve(){
+ const svg=$('cv');if(!svg)return;const W=svg.clientWidth||600,H=Math.max(240,Math.min(400,Math.round(W*.55)));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const ph=+$('ph').value,N=140,fs=[...Array(N)].map((_,i)=>20*800**(i/(N-1)));
+ const iso=fs.map(f=>$('cIso').checked?spl(f,ph)-spl(1000,ph):0),dv=fs.map(f=>$('cDev').checked&&S.profile?-dev(f):0),tot=fs.map((_,i)=>iso[i]+dv[i]);
+ const all=[...iso,...dv,...tot];let lo=Math.floor(Math.min(-10,...all)/10)*10,hi=Math.ceil(Math.max(20,...all)/10)*10;hi=Math.min(hi,100);
+ const m={l:40,r:12,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const x=f=>m.l+Math.log(f/20)/Math.log(800)*iw,y=v=>m.t+(hi-Math.min(hi,v))/(hi-lo)*ih;
+ let s='';
+ for(let v=lo;v<=hi;v+=10)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v===0?1.6:1}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v>0?'+'+v:v}</text>`;
+ [[20,'20'],[100,'100'],[1000,'1k'],[10000,'10k']].forEach(([f,t])=>s+=`<text x="${x(f)}" y="${H-8}" text-anchor="${f===20?'start':'middle'}" font-size="12" fill="var(--mut)">${t}</text>`);
+ if(W>=480)s+=`<text x="${W-m.r}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mut)">Hz</text>`;
+ const line=(arr,c,w,d)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="5 4"':''} points="${fs.map((f,i)=>x(f).toFixed(1)+','+y(arr[i]).toFixed(1)).join(' ')}"/>`;
+ s+=line(iso,'var(--acc)',2)+line(dv,'var(--mut)',2,1)+line(tot,'var(--ink)',3);
+ const lab=(arr,t,c,dy)=>{const i=Math.round(N*.06);s+=`<text x="${x(fs[i])+6}" y="${y(arr[i])+dy}" font-size="13" font-weight="600" fill="${c}">${t}</text>`};
+ if($('cIso').checked)lab(iso,'Equal loudness '+ph+' phon','var(--acc)',-8);
+ if($('cDev').checked&&S.profile)lab(dv,'Device','var(--mut)',18);
+ const i2=Math.round(N*.5);s+=`<text x="${x(fs[i2])}" y="${y(tot[i2])-16}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="middle">Total</text>`;
+ s+=`<line x1="${x(gf)}" x2="${x(gf)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--acc)" stroke-width="1.5"/>`;
+ svg.innerHTML=s;
+ $('cvCap').textContent='Level added at each frequency, relative to 1 kHz'+(S.profile?', for '+prof().n+'.':'. Choose a device on the Hearing Test tab to include its correction.');
+}
+const cvObs=new ResizeObserver(drawCurve);cvObs.observe($('cv'));
+
+/* Boot */
+if(S.age)$('age').value=S.age;
+{const r=document.querySelector(`input[name=sex][value="${S.sex}"]`);if(r)r.checked=true}
+if(results&&earsIn().length){S.maxStep=4;showResults()}else results=null;
+if(results&&!results.hid){const c=encode(results,S.age,S.sex);const h={id:'m'+Date.now().toString(36),t:Date.parse(results.date)||Date.now(),code:c};results.hid=h.id;hist.push(h);saveHist();save()}
+setStep(1);detect();updGen();showView();
+}
+</script>
+</body>
+</html>
