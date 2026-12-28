@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blue liquid desk toy</title>
-<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A toy boat can float on the surface and fish can swim in the liquid. Without sensors it can be stirred by dragging. Has fill, thickness, froth and fish sliders.">
+<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship or tug) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish, flounder) can swim in the liquid. Without sensors it can be stirred by dragging. Has fill, thickness, froth and fish sliders.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3cb,#070a14);--ink:light-dark(#10204a,#eaf1ff);--panel:light-dark(#fffaf5,#141b30);--blue:light-dark(#0b4fe0,#58b4ff);--on:light-dark(#fff,#06122c)}
@@ -12,46 +12,84 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
-#dock{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:min(360px,calc(100% - 32px));transition:opacity .5s;pointer-events:none}
-#dock>*{pointer-events:auto}
-#dock.idle{opacity:0}
-#dock.idle>*{pointer-events:none}
-#bar,#panel,#msg{background:var(--panel);box-shadow:0 6px 24px #0a1a4a38}
-#bar{display:flex;padding:4px;gap:2px;border-radius:26px}
-#more{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#more button{border:1.5px solid currentColor}
+#bar,#panel,#tray,#tank,#msg,#show,#full{position:absolute;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
+/* one toolbar: along the bottom, or down the right side when the window is short and wide */
+#bar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 16px);transition:opacity .3s,visibility .3s}
+#bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:0 7px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.2}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#bar [aria-pressed=true]{background:var(--blue);color:var(--on)}
+#go[aria-pressed=false]{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue)}
+#pick,#kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pick button,#kinds button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:84px;padding:4px 2px 6px;border-radius:14px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#pick [aria-checked=true],#kinds [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--blue)}
+#pick img,#kinds img,#pick svg{width:56px;height:56px;pointer-events:none}#pick svg{padding:14px}
+#set[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.idle #bar{opacity:0;visibility:hidden}
+#show{right:14px;bottom:14px;width:48px;height:48px;border-radius:24px;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.idle #show{opacity:.72;visibility:visible}
+#full{right:14px;top:14px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:opacity .3s}
+.idle #full{opacity:.72}
+#msg{left:calc(50% - 28px);top:14px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 88px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#panel,#tray,#tank{left:50%;bottom:80px;transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
+#panel header,#tray header,#tank header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-weight:700;margin-right:-10px}
+#close,#shut,#shut2{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+label{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;gap:8px;align-items:center;min-height:44px;font-size:15px}
+output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue) 0 0) 0/var(--at,50%) 100% no-repeat,color-mix(in srgb,var(--ink) 20%,transparent)}
+input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue) 0 0) 0/var(--at,50%) 100% no-repeat,color-mix(in srgb,var(--ink) 20%,transparent)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:13px;background:var(--blue);border:3px solid var(--panel);box-shadow:0 1px 5px #0006}
+input::-moz-range-thumb{width:20px;height:20px;border-radius:13px;background:var(--blue);border:3px solid var(--panel);box-shadow:0 1px 5px #0006}
+#more{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+claude-share:not(:defined){display:none}
+#more button{flex:1 1 auto;min-height:44px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+summary{min-height:44px;display:flex;align-items:center;font-size:14px;cursor:pointer}
+summary::before{content:"+";width:18px;font-weight:700}details[open] summary::before{content:"\2212"}
 #diag{margin:0;font-size:13px;overflow-wrap:anywhere}
-#bar button{padding:0 14px}#bar [aria-pressed=true]{background:var(--blue);color:var(--on)}#bar #cam[aria-pressed=true]{background:#d3202f;color:#fff}
-@media(max-height:440px){#dock{bottom:10px;gap:6px;width:min(620px,calc(100% - 32px))}#panel{padding:6px 18px;gap:0 24px;grid-template-columns:1fr 1fr}#diag,#more{grid-column:1/-1}}
-#go{background:var(--blue);color:var(--on);min-width:160px;box-shadow:0 6px 24px #0a1a4a38}
-#msg{margin:0;padding:10px 16px;border-radius:18px;font-size:15px;text-align:center;text-wrap:balance}
-#panel{width:100%;border-radius:22px;padding:14px 18px;display:grid;gap:8px}
-label{display:grid;grid-template-columns:84px 1fr;align-items:center;min-height:44px}
-input{width:100%;height:44px;margin:0;accent-color:var(--blue)}
-@media(prefers-reduced-motion:reduce){#dock{transition:none}}
+@media(max-height:460px) and (min-aspect-ratio:1/1){
+  #bar{left:10px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none}
+  #bar button{height:min(52px,calc((100vh - 34px)/5));min-height:44px}
+  #panel,#tray,#tank{left:110px;top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 122px));max-height:calc(100% - 20px)}
+  #msg{left:calc(50% + 21px);max-width:min(440px,calc(100% - 186px))}
+  #show{right:auto;left:14px}
+}
+@media(max-height:290px){#bar button span{display:none}}
+@media(prefers-reduced-motion:reduce){#bar,#show,#full{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="A tank of blue liquid that moves as the device is tilted"></canvas>
 <div id="dock">
+  <button id="full" aria-label="Enter full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></svg></button>
   <p id="msg" role="status" hidden></p>
-  <div id="panel" hidden>
-    <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="42"></label>
-    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="25"></label>
-    <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="55"></label>
-    <label for="shoal">Fish<input id="shoal" type="range" min="1" max="8" value="4"></label>
-    <div id="more"><button id="rock" aria-pressed="true">Stop rocking</button><button id="full" hidden>Full screen</button><claude-share></claude-share></div>
-    <p id="diag"></p>
+  <section id="panel" aria-label="Adjust" hidden>
+    <header>Adjust<button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="42"><output for="fill"></output></label>
+    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="25"><output for="thick"></output></label>
+    <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="55"><output for="froth"></output></label>
+    <div id="more"><button id="rock" aria-pressed="true">Stop rocking</button><claude-share></claude-share></div>
+    <details id="sense"><summary>Sensor details</summary><p id="diag"></p></details>
+  </section>
+  <section id="tray" aria-label="Choose a boat" hidden>
+    <header>Boat<button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="pick" role="radiogroup" aria-label="Boat style"></div>
+  </section>
+  <section id="tank" aria-label="Choose fish" hidden>
+    <header>Fish<button id="shut2" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="kinds" role="group" aria-label="Varieties"></div>
+    <label for="shoal">How many<input id="shoal" type="range" min="0" max="12" value="6"><output for="shoal"></output></label>
+  </section>
+  <div id="bar" role="toolbar" aria-label="Controls">
+    <button id="go" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.9 2-.9 4 0 6M21 9c.9 2 .9 4 0 6"/></svg><span>Tilt</span></button>
+    <button id="cam" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 1.900-5.800 5.500-10z"/><path d="M9.500 14a2.600 2.600 0 0 0 2.500 2.500"/></svg><span>Transparent</span></button>
+    <button id="boat" aria-pressed="false" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.500 5h-13zM11 15V4l7 8h-7"/></svg><span>Boat</span></button>
+    <button id="fish" aria-pressed="false" aria-expanded="false" aria-controls="tank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500c1.500 3 1.500 6 0 9 2-.5 3.500-1.500 5-3 2 2.500 4.500 3.500 7 3.500 3 0 5-2 6.500-5C20 9 18 7 15 7c-2.500 0-5 1-7 3.500-1.500-1.500-3-2.500-5-3z"/><path d="M16.500 11h.01"/></svg><span>Fish</span></button>
+    <button id="set" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg><span>Adjust</span></button>
   </div>
-  <button id="go">Use tilt</button>
-  <div id="bar">
-    <button id="cam" aria-pressed="false">Transparent</button>
-    <button id="boat" aria-pressed="false">Boat</button>
-    <button id="fish" aria-pressed="false">Fish</button>
-    <button id="set" aria-expanded="false" aria-controls="panel">Adjust</button>
-  </div>
+  <button id="show" aria-label="Show controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
 </div>
 <script>
 {
@@ -272,8 +310,27 @@ function stir(x, y, sx, sy) {     // a finger drags the liquid along
 
 /* ---------- Toys ---------- */
 // Boat: a rigid body, held up by the liquid found at points spread over its hull. Units are cells.
-const BI = 24, hull = [], bumpers = [[-7.2, 1.8], [7.5, 2], [-5.4, -2.2], [5.4, -2.2], [-3.6, 6.4], [.6, 9.4]];
-for (const x of [-6, -3, 0, 3, 6]) for (const y of [-1.6, 0, 1.5]) hull.push([x, y]);
+// len: half length, low and deck: hull bottom and top, lift: above 1 floats (higher rides higher), knobs: points that hit the glass
+const SCALE = .5, BI = 24 * SCALE * SCALE, FLEET = [
+  {id: 'rubber', name: 'Rubber boat', len: 6.2, low: -1.7, deck: 1.3, lift: 3.6, knobs: [[-7.4, 1.6], [7.5, 2.2], [-5.6, -1.7], [5.2, -1.7], [-7, 3]]},
+  {id: 'row', name: 'Row boat', len: 6, low: -2, deck: 1.4, lift: 2.7, knobs: [[-7.1, 1.7], [7.4, 2.1], [-4.6, -2], [4.6, -2], [-2.8, 4.1]]},
+  {id: 'yacht', name: 'Yacht', len: 6.2, low: -1.8, deck: 1.4, lift: 2.4, knobs: [[-6.8, 1.4], [7.8, 1.9], [-4.6, -1.8], [1, -3.5], [-.2, 11.6], [-5, 3]]},
+  {id: 'battleship', name: 'Battleship', len: 7, low: -2, deck: 1.4, lift: 2.1, knobs: [[-8, 1.5], [8.2, 1.9], [-6.6, -2.1], [6.4, -2.1], [-.4, 8.4]]},
+  {id: 'tug', name: 'Tug', len: 6, low: -2.2, deck: 1.8, lift: 2.1, knobs: [[-7.2, 1.8], [7.5, 2], [-5.4, -2.2], [5.4, -2.2], [-3.6, 6.4], [.6, 9.4]]}
+];
+for (const b of FLEET) {
+  for (const k of ['len', 'low', 'deck']) b[k] *= SCALE;
+  b.knobs = b.knobs.map(q => q.map(v => v * SCALE));
+  b.hull = [];
+  for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.15, .55, .92]) b.hull.push([x * b.len, b.low + (b.deck - b.low) * y]);
+}
+let style = 4;
+const SHOAL = [
+  {name: 'Goldfish', size: 1}, {name: 'Angelfish', size: 1}, {name: 'Puffer', size: .95},
+  {name: 'Shark', size: 1.5}, {name: 'Swordfish', size: 1.4}, {name: 'Flounder', size: 1.05}
+];
+let mix = [0, 1, 2, 3, 4, 5];                 // which varieties are in the tank
+function sortFish() { fish.forEach((f, i) => { f.kind = mix[i % mix.length]; f.len = f.base * SHOAL[f.kind].size; }); }
 let boat = null, fish = [], roll = 0;        // roll: which way is up, smoothed, 0 = screen up
 const unwind = a => Math.atan2(Math.sin(a), Math.cos(a));
 const wet = (x, y) => x < 1 || y < 1 || x > W + 1 || y > H + 1 ? 0 : clamp(sample(dens, x - .5, y - .5) / PPC, 0, 1);
@@ -282,7 +339,7 @@ function launch() {
   boat = {x: 1 + W * (.5 + ux * .3), y: 1 + H * (.5 + uy * .3), a: roll + .12, vx: 0, vy: 0, w: 0};
 }
 function sail(dt, gx, gy) {
-  const o = boat, n = 3, h = dt / n;
+  const o = boat, n = 3, h = dt / n, {hull, knobs, lift, len, low, deck} = FLEET[style];
   let c = 1, s = 0;
   for (let it = 0; it < n; it++) {
     c = Math.cos(o.a); s = Math.sin(o.a);
@@ -291,16 +348,22 @@ function sail(dt, gx, gy) {
       const rx = lx * c - ly * s, ry = lx * s + ly * c, x = o.x + rx, y = o.y + ry, d = wet(x, y);
       if (!d) continue;
       sub += d / hull.length;
-      const k = d * 6 / hull.length, b = d * 2.1 / hull.length;
+      const k = d * 6 / hull.length, b = d * lift / hull.length;
       const px_ = k * (sample(u, x, y - .5) - (o.vx - o.w * ry)) - gx * b, py_ = k * (sample(v, x - .5, y) - (o.vy + o.w * rx)) - gy * b;
       fx += px_; fy += py_; tq += rx * py_ - ry * px_;
     }
-    if (Math.hypot(gx, gy) > G * .15) tq += Math.sin(Math.atan2(gx, -gy) - o.a) * 1500 * sub;   // weighted keel
+    const m = Math.hypot(gx, gy);
+    if (m > G * .15) {
+      const lean = unwind(Math.atan2(gx, -gy) - o.a);
+      tq += (Math.abs(lean) > 1.3 ? Math.sign(lean) * 4200 : Math.sin(lean) * 1500) * SCALE * SCALE * sub;       // weighted keel, never stays capsized
+      const ax = -gy / m, ay = gx / m, off = ((W / 2 + 1 - o.x) * ax + (H / 2 + 1 - o.y) * ay) * 1.1 * sub;
+      fx += ax * off; fy += ay * off;                                                            // drifts back off the glass
+    }
     if (finger.on && finger.boat) { fx = (finger.x - o.x) * 160 - o.vx * 20; fy = (finger.y - o.y) * 160 - o.vy * 20; }
     o.vx = clamp(o.vx + fx * h, -300, 300); o.vy = clamp(o.vy + fy * h, -300, 300);
     o.w = clamp((o.w + tq / BI * h) * (1 - 1.2 * h), -9, 9);
     o.x += o.vx * h; o.y += o.vy * h; o.a += o.w * h;
-    for (const [lx, ly] of bumpers) {
+    for (const [lx, ly] of knobs) {
       const rx = lx * c - ly * s, ry = lx * s + ly * c, x = o.x + rx, y = o.y + ry;
       for (const [nx_, ny_, deep] of [[1, 0, 1 - x], [-1, 0, x - W - 1], [0, 1, 1 - y], [0, -1, y - H - 1]]) {
         if (deep <= 0) continue;
@@ -312,7 +375,7 @@ function sail(dt, gx, gy) {
   }
   for (let k = 0; k < count; k++) {           // the hull shoves the liquid it meets
     const dx = px[k] - o.x, dy = py[k] - o.y; if (dx * dx + dy * dy > 64) continue;
-    const lx = dx * c + dy * s, ly = -dx * s + dy * c; if (ly < -2.4 || ly > 2 || Math.abs(lx) > 7) continue;
+    const lx = dx * c + dy * s, ly = -dx * s + dy * c; if (ly < low - .3 || ly > deck + .2 || Math.abs(lx) > len + .5) continue;
     vx[k] += (o.vx - o.w * dy - vx[k]) * .16; vy[k] += (o.vy + o.w * dx - vy[k]) * .16;
   }
 }
@@ -322,8 +385,9 @@ function stock(n) {                           // add or remove fish
   while (fish.length < n) {
     const i = fish.length, a = Math.random() - .5, d = -.42 + Math.random() * .2;
     fish.push({x: 1 + W * (.5 + ux * d + uy * a * .7), y: 1 + H * (.5 + uy * d - ux * a * .7), vx: 0, vy: 0,
-      dir: Math.random() < .5 ? -1 : 1, face: 1, pitch: 0, want: 0, think: 0, len: 3.6 + [1.2, 0, .6, 1.6, .2, .9, .4, 1.3][i % 8], kind: i % 3, beat: Math.random() * 6, dart: 0});
+      dir: Math.random() < .5 ? -1 : 1, face: 1, pitch: 0, want: 0, think: 0, base: 2.2 + [.5, .1, .3, .6, 0, .4, .2][i % 7], len: 2.5, kind: 0, beat: Math.random() * 6, dart: 0});
   }
+  sortFish();
 }
 function swim(dt) {
   const ux = -Math.sin(roll), uy = Math.cos(roll), rx = uy, ry = -ux;   // up and right as the fish feel them
@@ -332,7 +396,9 @@ function swim(dt) {
     if ((f.think -= dt) < 0) { f.think = 1 + Math.random() * 3; f.want = (Math.random() - .5) * 1.1; if (Math.random() < .22) f.dir *= -1; }
     if (wet(f.x + rx * f.dir * L * 1.9, f.y + ry * f.dir * L * 1.9) < .4 && wet(f.x - rx * f.dir * L * 1.9, f.y - ry * f.dir * L * 1.9) > .4) f.dir *= -1;
     let up = f.want;
-    if (wet(f.x + ux * L * 1.7, f.y + uy * L * 1.7) < .6) up = -1; else if (wet(f.x - ux * L * .8, f.y - uy * L * .8) < .3) up = .7;
+    const near = L * 1.2 + 2;
+    if (wet(f.x + ux * near, f.y + uy * near) < .6) up = -1.6; else if (wet(f.x + ux * near * 1.8, f.y + uy * near * 1.8) < .6) up = Math.min(up, -.4);
+    else if (wet(f.x - ux * L * .8, f.y - uy * L * .8) < .3) up = .7;
     if (finger.on) {
       const dx = f.x - finger.x, dy = f.y - finger.y;
       if (dx * dx + dy * dy < 260) { f.dart = 1; f.dir = dx * rx + dy * ry < 0 ? -1 : 1; }
@@ -362,52 +428,111 @@ function swim(dt) {
 
 /* ---------- Drawing: splat particles, blur, then shade ---------- */
 const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'});
-const say = t => { $('msg').textContent = t; $('msg').hidden = !t; wake(); };
+let sayTimer;
+const say = (t, ms = 9000) => {
+  $('msg').textContent = t; $('msg').hidden = !t; clearTimeout(sayTimer); wake();
+  if (t) sayTimer = setTimeout(() => { $('msg').hidden = true; }, ms);
+};
 let S, art, progs, buf, pts = new Float32Array(MAXP * 4), bpts = new Float32Array(MAXB * 4), A, B, B2, C, C2, float16, bbuf, vidTex, vidTime = -1, stream = null, mirror = false;
 const video = Object.assign(document.createElement('video'), {muted: true, playsInline: true, autoplay: true});
 video.setAttribute('playsinline', '');
 const RES = 4;                    // field texels per cell
 
-// Boat and fish are painted once, then drawn as bendable strips.
+// Toys are painted once, part by part, as glossy moulded plastic, then drawn as bendable strips.
+const TILE = 512, U = TILE / 17, BASE = 400;
 function paint() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
-  const x = c.getContext('2d'), U = 512 / 17;
-  const poly = (fill, f) => { x.beginPath(); f(); x.closePath(); x.fillStyle = fill; x.fill(); };
-  const fade = (x0, y0, x1, y1, ...cs) => { const g = x.createLinearGradient(x0, y0, x1, y1); cs.forEach((k, i) => g.addColorStop(i / (cs.length - 1), k)); return g; };
-  x.save(); x.translate(256, 400); x.scale(U, -U);
-  // mast and flag
-  poly('#8a5a34', () => x.rect(.42, 3, .36, 6.2));
-  poly(fade(.8, 0, 4, 0, '#ffd23c', '#ffb21a'), () => { x.moveTo(.78, 9.1); x.quadraticCurveTo(2.2, 9.5, 4, 8.1); x.quadraticCurveTo(2.2, 7.9, .78, 6.9); });
-  // funnel
-  poly(fade(-4.6, 0, -2.6, 0, '#ffd860', '#f3a712'), () => x.roundRect(-4.6, 3, 2, 3.5, .2));
-  poly('#23366e', () => x.rect(-4.6, 5.3, 2, .7));
-  // cabin
-  poly(fade(0, 4.6, 0, 1.5, '#ffffff', '#dfe6f2'), () => x.roundRect(-5.2, 1.5, 7.6, 3, .5));
-  poly('#e9443a', () => x.roundRect(-5.6, 4.2, 8.4, .7, .35));
-  for (const q of [-3.8, -1.4, 1]) { poly('#23366e', () => x.arc(q, 2.95, .72, 0, 7)); poly('#8fd8ff', () => x.arc(q, 2.95, .5, 0, 7)); poly('#e9faff', () => x.arc(q - .15, 3.1, .18, 0, 7)); }
-  // hull
-  const hullPath = () => { x.moveTo(-7.3, 2); x.lineTo(7.9, 2.3); x.bezierCurveTo(7.2, .2, 6.6, -1.4, 5.2, -2.3); x.lineTo(-5.2, -2.3); x.bezierCurveTo(-6.6, -1.6, -7, .2, -7.3, 2); };
-  poly(fade(0, 2, 0, -2.4, '#ff5a48', '#e33327', '#b51d1c'), hullPath);
-  x.save(); x.beginPath(); hullPath(); x.clip();
-  poly('#fff6ea', () => x.rect(-9, .15, 18, .75)); poly('#7d1218', () => x.rect(-9, -2.6, 18, .95));
-  poly('#ffffff40', () => x.rect(-9, 1.45, 18, .3)); x.restore();
-  poly('#c98a4b', () => x.roundRect(-7.6, 1.8, 15.8, .55, .27));
-  x.restore();
-  // fish, facing right
-  [['#ff9a2b', '#f2560f', '#fff4e2'], ['#ffd943', '#f7a600', '#fff'], ['#ff7d9c', '#e23b6d', '#ffe9ef']].forEach(([a, b, w], i) => {
-    x.save(); x.translate(512 + 128 + (i % 2) * 256, 128 + (i >> 1) * 256); x.scale(100, 100);
-    poly(fade(-1.1, 0, -.5, 0, b, a), () => { x.moveTo(-.55, 0); x.bezierCurveTo(-.8, -.2, -1, -.62, -1.18, -.55); x.bezierCurveTo(-1.02, -.2, -1.02, .2, -1.18, .55); x.bezierCurveTo(-1, .62, -.8, .2, -.55, 0); });
-    poly(b, () => { x.moveTo(.35, -.4); x.bezierCurveTo(.05, -.9, -.4, -.82, -.55, -.62); x.lineTo(-.35, -.25); });
-    poly(b, () => { x.moveTo(.1, .4); x.bezierCurveTo(-.05, .8, -.35, .8, -.42, .66); x.lineTo(-.3, .25); });
-    const body = () => { x.moveTo(.98, .02); x.bezierCurveTo(.75, -.55, -.1, -.68, -.72, -.08); x.lineTo(-.72, .08); x.bezierCurveTo(-.1, .66, .75, .56, .98, .02); };
-    poly(fade(0, -.55, 0, .55, a, a, b), body);
-    x.save(); x.beginPath(); body(); x.clip();
-    poly(w, () => { x.moveTo(.32, -.7); x.quadraticCurveTo(.5, 0, .32, .7); x.lineTo(.12, .7); x.quadraticCurveTo(.3, 0, .12, -.7); });
-    poly(w, () => { x.moveTo(-.3, -.7); x.quadraticCurveTo(-.18, 0, -.3, .7); x.lineTo(-.44, .7); x.quadraticCurveTo(-.32, 0, -.44, -.7); });
-    poly('#ffffff38', () => x.ellipse(.2, -.36, .7, .14, .05, 0, 7)); x.restore();
-    poly(b, () => { x.moveTo(.12, .08); x.bezierCurveTo(-.05, .05, -.3, .2, -.28, .36); x.bezierCurveTo(-.1, .4, .1, .3, .12, .08); });
-    poly('#fff', () => x.arc(.66, -.1, .13, 0, 7)); poly('#14203f', () => x.arc(.69, -.1, .08, 0, 7)); poly('#fff', () => x.arc(.72, -.13, .028, 0, 7));
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const x = c.getContext('2d');
+  let unit = U;
+  const P = f => { const p = new Path2D(); f(p); return p; };
+  const box = (a, b, w, h, q = .3) => P(p => p.roundRect(a, b, w, h, q)), ball = (a, b, q) => P(p => p.arc(a, b, q, 0, 7));
+  // one plastic part: flat colour, light caught along its top edge, shade rolling in underneath
+  const part = (color, path, soft = 1) => {
+    x.save(); x.fillStyle = color; x.fill(path); x.clip(path);
+    const ring = new Path2D(); ring.addPath(path); ring.rect(-1800 / unit, -1800 / unit, 3600 / unit, 3600 / unit);
+    for (const [col, dx, dy, blur] of [['rgba(10,12,45,.5)', -4, -11, 20], ['rgba(10,12,45,.3)', -1, -3, 3], ['rgba(255,255,255,.6)', 3, 8, 14], ['rgba(255,255,255,.7)', 1, 3, 2]]) {
+      x.save(); x.shadowColor = col; x.shadowBlur = blur * soft; x.shadowOffsetX = 4000 + dx * soft; x.shadowOffsetY = dy * soft;
+      x.translate(-4000 / unit, 0); x.fillStyle = '#000'; x.fill(ring, 'evenodd'); x.restore();
+    }
     x.restore();
+  };
+  const flat = (color, path) => { x.fillStyle = color; x.fill(path); };
+  const shine = (a, b, w, h, turn = 0, k = .8) => { x.save(); x.translate(a, b); x.rotate(turn); x.shadowColor = '#fff'; x.shadowBlur = 5; x.fillStyle = `rgba(255,255,255,${k})`; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.fill(); x.restore(); };
+  const inside = (path, f) => { x.save(); x.clip(path); f(); x.restore(); };
+  const line = (color, w, path) => { x.strokeStyle = color; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.stroke(path); };
+  // a raised rib or pressed line in the same plastic: shade below, light above
+  const rib = (path, w = .2) => { x.save(); x.translate(0, -w * .55); line('rgba(10,12,45,.34)', w, path); x.restore(); line('rgba(255,255,255,.42)', w * .7, path); };
+  const cut = (a, b, c2, d) => P(p => { p.moveTo(a, b); p.lineTo(c2, d); });
+
+  // each boat is two or three solid mouldings snapped together
+  const draw = {
+    rubber() {
+      part('#3d4450', box(-7.5, -2.8, 1, 5, .4), .8); part('#3d4450', box(-8, 1.2, 2.2, 2.2, .6), 1);
+      const tube = P(p => { p.moveTo(-5.4, 1.9); p.lineTo(3.6, 1.9); p.bezierCurveTo(5.2, 2, 5.8, 3.1, 6.8, 3); p.bezierCurveTo(8.3, 2.8, 8, 1, 7.2, 0); p.bezierCurveTo(6.4, -1.3, 5.4, -1.9, 3.8, -1.9); p.lineTo(-5.4, -1.9); p.bezierCurveTo(-7.8, -1.9, -7.8, 1.9, -5.4, 1.9); });
+      part('#ff7f11', tube, 1.8);
+      inside(tube, () => { rib(cut(-3, -2.4, -3, 2.4), .3); rib(cut(.2, -2.4, .2, 2.4), .3); rib(cut(3.4, -2.4, 3.4, 2.4), .3); });
+      shine(-1.4, 1.15, 2, .42); 
+    },
+    row() {
+      const hull = P(p => { p.moveTo(-7.3, 2.3); p.quadraticCurveTo(0, 1, 7.6, 2.7); p.bezierCurveTo(7.2, .2, 6, -2.2, 3.6, -2.2); p.lineTo(-3.8, -2.2); p.bezierCurveTo(-6, -2.2, -7, 0, -7.3, 2.3); });
+      part('#1fa653', hull, 1.8);
+      inside(hull, () => rib(P(p => { p.moveTo(-8, 1.1); p.quadraticCurveTo(0, -.2, 8, 1.5); }), .32));
+      shine(-3.4, -.35, 2.2, .42, -.03);
+      x.save(); x.translate(0, 1.2); x.rotate(-.9); part('#ffc91f', box(-4, -.35, 7, .7, .35), .7); part('#ffc91f', box(2.6, -.85, 3, 1.7, .7), .9); x.restore();
+    },
+    yacht() {
+      part('#f03a2e', P(p => { p.moveTo(-.1, 11.4); p.quadraticCurveTo(-.5, 11.8, -.8, 11); p.quadraticCurveTo(-2, 6.4, -5.2, 3.4); p.quadraticCurveTo(-5.5, 2.8, -4.8, 2.8); p.lineTo(5.6, 2.8); p.quadraticCurveTo(6.4, 2.9, 5.9, 3.5); p.quadraticCurveTo(2.4, 6.8, .5, 11); p.quadraticCurveTo(.2, 11.7, -.1, 11.4); }), 1.8);
+      rib(cut(-.1, 10.6, -.1, 3), .42); shine(1.7, 6.6, .4, 1.9, .42);
+      part('#d9dfe8', box(-.65, 1, 1.1, 2.3, .2), .8);
+      const hull = P(p => { p.moveTo(-6.9, 2); p.lineTo(7.4, 2.2); p.quadraticCurveTo(8.2, 2.1, 7.7, 1.4); p.bezierCurveTo(6.4, -.6, 5, -1.9, 2.9, -1.9); p.lineTo(2.2, -3.1); p.quadraticCurveTo(1.2, -3.6, .2, -3.1); p.lineTo(-.4, -1.9); p.lineTo(-4.4, -1.9); p.bezierCurveTo(-6.2, -1.7, -7, .2, -6.9, 2); });
+      part('#f6f8fb', hull, 1.6); inside(hull, () => rib(cut(-8, .75, 9, .95), .3));
+    },
+    battleship() {                             // one grey casting, like a playset piece
+      x.scale(.93, .93); x.translate(-.1, -.1); unit = U * .93;
+      const ship = P(p => { p.moveTo(-8, 1.7); p.lineTo(-7.3, 1.7); p.lineTo(-7.3, 2.6); p.lineTo(-4.2, 2.6); p.lineTo(-4.2, 3.4); p.lineTo(-3.6, 3.4); p.lineTo(-3.6, 6); p.lineTo(-1.8, 6); p.lineTo(-1.8, 4.4); p.lineTo(-1, 4.4); p.lineTo(-1, 7.4); p.lineTo(1.2, 7.4); p.lineTo(1.2, 5.4); p.lineTo(2.2, 5.4); p.lineTo(2.2, 3.4); p.lineTo(3, 3.4); p.lineTo(3, 3); p.lineTo(6.9, 3.5); p.lineTo(7, 2.8); p.lineTo(5.4, 2.5); p.lineTo(5.4, 1.9); p.lineTo(7.8, 2.1); p.quadraticCurveTo(8.6, 2.1, 8.2, 1.3); p.lineTo(6.9, -1.7); p.quadraticCurveTo(6.7, -2.2, 6, -2.2); p.lineTo(-6.2, -2.2); p.bezierCurveTo(-7.6, -2, -8.1, -.2, -8, 1.7); });
+      x.lineJoin = 'round'; x.strokeStyle = '#8797a5'; x.lineWidth = .5; x.stroke(ship); part('#8797a5', ship, 1.3);
+      inside(ship, () => { rib(cut(-9, 1.35, 9, 1.6), .3); rib(cut(-9, -.9, 9, -.9), .26); });
+      shine(-3.6, .5, 2.4, .42);
+    },
+    tug() {
+      part('#ffc91f', box(-4.4, 3.6, 2.7, 3.9, .7), 1.2); part('#ffc91f', box(-5.2, 1, 7.6, 4, .8), 1.4);
+      for (const a of [-3.1, .3]) { flat('#b87f00', ball(a, 3.3, .72)); flat('#ffe383', P(p => p.arc(a, 3.3, .72, 3.5, 5.9))); }
+      const hull = P(p => { p.moveTo(-7.3, 2.3); p.lineTo(7.4, 2.6); p.quadraticCurveTo(8.2, 2.5, 8, 1.8); p.bezierCurveTo(7.4, -.4, 6.8, -2.4, 4.8, -2.4); p.lineTo(-4.9, -2.4); p.bezierCurveTo(-6.9, -2.2, -7.6, .2, -7.3, 2.3); });
+      part('#ee3325', hull, 1.8); inside(hull, () => rib(cut(-9, 1.1, 9, 1.4), .34)); shine(-3.4, .1, 2.4, .46);
+    }
+  };
+  FLEET.forEach((b, i) => {
+    const X = (i % 4) * TILE, Y = (i >> 2) * TILE;
+    x.save(); x.beginPath(); x.rect(X, Y, TILE, TILE); x.clip(); x.translate(X + TILE / 2, Y + BASE); x.scale(U, -U); unit = U; draw[b.id](); x.restore();
+    const t = document.createElement('canvas'); t.width = t.height = 168;
+    t.getContext('2d').drawImage(c, X, Y, TILE, TILE, 4, 4, 160, 160); b.pic = t.toDataURL();
+  });
+
+  // fish, facing right: a single moulding in one colour, two halves glued along a seam, and a printed eye
+  unit = 100;
+  const shapes = [
+    ['#ff7a14', .5, .16, p => { p.moveTo(1, 0); p.bezierCurveTo(.92, .5, .5, .6, .3, .62); p.quadraticCurveTo(0, .95, -.32, .84); p.quadraticCurveTo(-.36, .5, -.55, .26); p.bezierCurveTo(-.75, .5, -.95, .74, -1.12, .62); p.quadraticCurveTo(-1.2, .5, -.94, 0); p.quadraticCurveTo(-1.2, -.5, -1.12, -.62); p.bezierCurveTo(-.95, -.74, -.75, -.5, -.55, -.26); p.quadraticCurveTo(-.36, -.46, -.2, -.52); p.quadraticCurveTo(-.2, -.82, .06, -.76); p.quadraticCurveTo(.26, -.7, .3, -.58); p.bezierCurveTo(.6, -.56, .94, -.42, 1, 0); }],
+    ['#ffcf1c', .52, .1, p => { p.moveTo(.92, 0); p.quadraticCurveTo(.66, .5, .1, .7); p.quadraticCurveTo(-.3, 1.24, -.62, 1.14); p.quadraticCurveTo(-.5, .7, -.6, .24); p.quadraticCurveTo(-.86, .5, -1.06, .42); p.quadraticCurveTo(-.92, 0, -1.06, -.42); p.quadraticCurveTo(-.86, -.5, -.6, -.24); p.quadraticCurveTo(-.5, -.7, -.62, -1.14); p.quadraticCurveTo(-.3, -1.24, .1, -.7); p.quadraticCurveTo(.66, -.5, .92, 0); }],
+    ['#35c46a', .48, .2, p => { p.moveTo(.9, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * 5.5 + .1, b = a + .23, e = a + .458; p.lineTo(.78 * Math.cos(a) + .1, .74 * Math.sin(a)); p.lineTo(.98 * Math.cos(b) + .1, .94 * Math.sin(b)); p.lineTo(.78 * Math.cos(e) + .1, .74 * Math.sin(e)); if (i === 5) { p.lineTo(-.72, .12); p.lineTo(-1.1, .36); p.quadraticCurveTo(-1.2, 0, -1.1, -.36); p.lineTo(-.72, -.12); } } }],
+    ['#5b86b8', .66, .1, p => { p.moveTo(1.14, .06); p.bezierCurveTo(.9, .34, .5, .4, .24, .4); p.quadraticCurveTo(.06, .82, -.16, .8); p.quadraticCurveTo(-.18, .5, -.2, .34); p.quadraticCurveTo(-.6, .24, -.84, .14); p.quadraticCurveTo(-1, .6, -1.2, .62); p.quadraticCurveTo(-1.08, .1, -1.14, -.36); p.quadraticCurveTo(-.96, -.3, -.84, -.06); p.quadraticCurveTo(-.5, -.24, -.06, -.3); p.quadraticCurveTo(-.2, -.64, -.06, -.66); p.quadraticCurveTo(.26, -.56, .4, -.3); p.bezierCurveTo(.76, -.26, .98, -.14, 1.14, .06); }],
+    ['#8a55e0', .3, .1, p => { p.moveTo(1.22, .06); p.lineTo(.56, .14); p.quadraticCurveTo(.36, .32, .1, .34); p.quadraticCurveTo(-.06, .8, -.3, .76); p.quadraticCurveTo(-.3, .46, -.4, .26); p.lineTo(-.84, .1); p.quadraticCurveTo(-1, .56, -1.2, .58); p.quadraticCurveTo(-1.04, 0, -1.2, -.56); p.quadraticCurveTo(-1, -.54, -.84, -.08); p.quadraticCurveTo(-.5, -.24, -.16, -.3); p.quadraticCurveTo(-.24, -.56, -.1, -.56); p.quadraticCurveTo(.12, -.5, .2, -.28); p.quadraticCurveTo(.44, -.2, .56, -.04); p.closePath(); }],
+    ['#ff5a92', .54, .14, p => { p.moveTo(1, 0); p.bezierCurveTo(.86, .5, .5, .8, 0, .8); p.bezierCurveTo(-.4, .8, -.56, .46, -.66, .18); p.lineTo(-1.1, .4); p.quadraticCurveTo(-1.2, 0, -1.1, -.4); p.lineTo(-.66, -.18); p.bezierCurveTo(-.56, -.46, -.4, -.8, 0, -.8); p.bezierCurveTo(.5, -.8, .86, -.5, 1, 0); }]
+  ];
+  shapes.forEach(([color, ex, ey, f], i) => {
+    const X = TILE + i * 256, body = P(p => { f(p); p.closePath(); });
+    x.save(); x.beginPath(); x.rect(X, TILE, 256, 256); x.clip(); x.translate(X + 128, TILE + 128); x.scale(100, -100);
+    x.lineJoin = 'round'; x.strokeStyle = color; x.lineWidth = .07; x.stroke(body);      // soft moulded corners
+    part(color, body, 1.5);
+    inside(body, () => {
+      rib(cut(-1.3, 0, 1.3, 0), .035);
+      if (i === 5) rib(P(p => p.ellipse(.08, 0, .62, .52, 0, 0, 7)), .05);
+      else rib(P(p => p.arc(ex + .32, ey - .06, .62, 2.6, 3.7)), .05);
+    });
+    shine(ex - .42, i === 4 ? .17 : i === 3 ? .24 : .36, .26, .075, -.08, .85);
+    flat('#ffffff', ball(ex, ey, i === 4 ? .1 : .145)); flat('#101426', ball(ex + .025, ey, i === 4 ? .055 : .08));
+    x.restore();
+    const t = document.createElement('canvas'); t.width = t.height = 168;
+    t.getContext('2d').drawImage(c, X, TILE, 256, 256, 4, 4, 160, 160); SHOAL[i].pic = t.toDataURL();
   });
   art = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, art);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -427,9 +552,9 @@ function drawToys() {
   };
   for (const f of fish) {
     const side = Math.abs(f.face) < .35 ? .35 * (Math.sign(f.face) || 1) : f.face, k = f.len * 1.28;
-    put(f.x, f.y, roll + f.pitch * Math.sign(side), k * side, k, 0, 1, f.beat, [.5 + (f.kind % 2) * .25, (f.kind >> 1) * .5, .25, .5]);
+    put(f.x, f.y, roll + f.pitch * Math.sign(side), k * side, k, 0, 1, f.beat, [.25 + f.kind * .125, .5, .125, .25]);
   }
-  if (boat) put(boat.x, boat.y, boat.a, 8.5, 8.5, 144 / 512 * 17, 0, 0, [0, 0, .5, 1]);
+  if (boat) put(boat.x, boat.y, boat.a, 8.5 * SCALE, 8.5 * SCALE, (BASE - TILE / 2) / U * SCALE, 0, 0, [(style % 4) * .25, (style >> 2) * .5, .25, .5]);
   gl.disable(gl.BLEND);
 }
 
@@ -522,13 +647,14 @@ void main(){
   col=mix(col,vec3(.40,.82,1.),clamp(sp,0.,1.)*.28*(1.-deep*.4));
   col+=vec3(.16,.27,.30)*pow(clamp(ca*.25+.5,0.,1.),5.)*(1.-deep*.45);
   // toys sit near the front of the tank, so only a little liquid tints them
-  if(toys>.5){vec4 T=texture(toy,uv+bend*.35);col=col*(1.-T.a)+(T.rgb*exp(-vec3(.30,.10,.0)*thick)+vec3(0.,.03,.09)*thick*T.a);}
+  float held=0.;
+  if(toys>.5){vec4 T=texture(toy,uv+bend*.35);held=T.a;col=col*(1.-T.a)+(T.rgb*exp(-vec3(.30,.10,.0)*thick)+vec3(0.,.03,.09)*thick*T.a);}
   // milky water where fine air is mixed in
   float milk=clamp(fa.b/raw,0.,1.);milk=milk*milk*(3.-2.*milk);
-  col=mix(col,vec3(.86,.96,1.),milk*.72);
+  col=mix(col,vec3(.86,.96,1.),milk*.72*(1.-held*.5));
   // curved edge catches the light
   float rim=smoothstep(.10,.30,gm2)*(1.-smoothstep(.62,.95,B)),lit=dot(N,L);
-  col+=rim*(pow(max(lit,0.),3.)*vec3(.42,.48,.42)-max(-lit,0.)*vec3(.05,.12,.12));
+  col+=(1.-held*.85)*rim*(pow(max(lit,0.),3.)*vec3(.42,.48,.42)-max(-lit,0.)*vec3(.05,.12,.12));
   col=mix(col,vec3(.02,.24,.66),(1.-smoothstep(.28,.42,fa.r))*.5);
 
   float aa=max(fwidth(fa.r),.01);
@@ -627,15 +753,16 @@ let sign = iOS ? 1 : -1, vote = 0;   // iOS reports acceleration with the opposi
 let mode = 'auto', lastEvent = 0, listening = false;
 const rad = Math.PI / 180;
 
+let muted = false;
 function onOrient(e) {               // independent reading of "down", used to settle the sign
-  if (e.beta == null || e.gamma == null) return;
+  if (muted || e.beta == null || e.gamma == null) return;
   const b = e.beta * rad, c = e.gamma * rad;
   tilt.x = Math.cos(b) * Math.sin(c); tilt.y = -Math.sin(b); tilt.z = -Math.cos(b) * Math.cos(c); tilt.ok = true;
   if (performance.now() - lastEvent > 500) { pull.x = tilt.x; pull.y = tilt.y; live(); }
 }
 function onMotion(e) {
   const a = e.accelerationIncludingGravity;
-  if (!a || a.x == null || a.y == null) return;
+  if (muted || !a || a.x == null || a.y == null) return;
   lastEvent = performance.now();
   if (tilt.ok) {
     vote = clamp(vote + Math.sign(a.x * tilt.x + a.y * tilt.y + (a.z || 0) * tilt.z), -20, 20);
@@ -649,8 +776,8 @@ function onMotion(e) {
 }
 function live() {
   if (mode === 'tilt') return;
-  mode = 'tilt'; playing = false; $('go').hidden = true; $('rock').hidden = true;
-  say('Sensors are on. Tilt, turn or shake.'); setTimeout(() => say(''), 3500);
+  mode = 'tilt'; playing = false; press('go', true); $('rock').hidden = true;
+  say('Sensors are on. Tilt, turn or shake.', 3000);
   stayAwake();
 }
 let heard = 0, empty = 0, asked = 'not asked', sensorError = '';
@@ -681,6 +808,11 @@ const session = {get(k) { try { return sessionStorage.getItem('tank-' + k); } ca
 const inApp = what => `This view does not share the ${what}. Copy the page's link and paste it into Safari or Chrome's address bar. Tapping the link reopens the Claude app.`;
 
 async function askMotion() {
+  if (mode === 'tilt') {               // already on: hold the tank level instead
+    muted = true; mode = 'auto'; press('go', false); label(); $('rock').hidden = false;
+    return say('Tilt is off. Drag to stir.', 3000);
+  }
+  muted = false;
   const DM = window.DeviceMotionEvent, DO = window.DeviceOrientationEvent;
   if (allow.motion === 'unavailable') return say(inApp('motion sensors'));
   if (!DM) { asked = 'no motion support'; return say('This browser has no motion sensors. Drag to stir the liquid.'); }
@@ -699,7 +831,7 @@ async function askMotion() {
     await readPerms();
     if (allow.motion === 'unavailable') return say(inApp('motion sensors'));
     if (allow.motion === 'denied') return say("Motion is blocked for this page. Turn it on in the page's Permissions menu.");
-    if (native && iOS) { listen(); return say('Nearly there. Tap Use tilt once more.'); }
+    if (native && iOS) { listen(); return say('Nearly there. Tap Tilt once more.'); }
   }
   // Chrome can refuse the request yet still send readings, so listen regardless and judge by what arrives.
   listen();
@@ -713,7 +845,7 @@ async function askMotion() {
 permsReady.then(() => {
   const needsTap = window.DeviceMotionEvent && DeviceMotionEvent.requestPermission;
   if (window.DeviceMotionEvent && (perms ? allow.motion === 'granted' : !hosted)) listen();
-  if (needsTap && mode !== 'tilt' && session.get('tilt') && allow.motion === 'granted') say('One more step: tap Use tilt.');
+  if (needsTap && mode !== 'tilt' && session.get('tilt') && allow.motion === 'granted') say('One more step: tap Tilt.');
   session.set('tilt', false);
   if (session.get('cam') && allow.camera === 'granted') startCam();
   session.set('cam', false);
@@ -749,9 +881,51 @@ async function startCam() {
   }
 }
 const press = (id, on) => $(id).setAttribute('aria-pressed', on);
-$('boat').onclick = () => { boat ? boat = null : launch(); press('boat', !!boat); store.set('boat', boat ? 1 : 0); wake(); };
-$('fish').onclick = () => { stock(fish.length ? 0 : +$('shoal').value); press('fish', !!fish.length); store.set('swim', fish.length ? 1 : 0); wake(); };
-$('shoal').oninput = () => { stock(+$('shoal').value); press('fish', true); store.set('swim', 1); store.set('shoal', $('shoal').value); wake(); };
+const SHEETS = {panel: 'set', tray: 'boat', tank: 'fish'};       // sheet: the button that opens it
+const openSheet = () => Object.keys(SHEETS).find(k => !$(k).hidden);
+function sheet(name) {                        // show one sheet, or none
+  for (const k in SHEETS) { $(k).hidden = k !== name; $(SHEETS[k]).setAttribute('aria-expanded', k === name); }
+  if (name) $('msg').hidden = true;
+  if (name === 'panel') report();
+  wake();
+}
+const shut = () => { const k = openSheet(); sheet(); if (k) $(SHEETS[k]).focus({preventScroll: true}); };
+function setBoat(n) {                         // -1 takes the boat out
+  if (n < 0) boat = null;
+  else {
+    style = n; store.set('style', n);
+    if (boat) { boat.vx -= Math.sin(roll) * 70; boat.vy += Math.cos(roll) * 70; } else launch();
+  }
+  press('boat', !!boat); store.set('boat', boat ? 1 : 0);
+  [...$('pick').children].forEach((e, i) => e.setAttribute('aria-checked', boat ? i === style : i === FLEET.length));
+}
+function fillTray() {
+  $('pick').innerHTML = FLEET.map(b => `<button role="radio"><img src="${b.pic}" alt="">${b.name}</button>`).join('') +
+    '<button role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M6 18L18 6"/></svg>No boat</button>';
+  [...$('pick').children].forEach((e, i) => { e.onclick = () => { setBoat(i < FLEET.length ? i : -1); wake(); }; });
+}
+$('boat').onclick = () => { const open = $('tray').hidden; if (open && !boat) setBoat(style); sheet(open && 'tray'); };
+$('close').onclick = $('shut').onclick = $('shut2').onclick = shut;
+function setShoal(n) {
+  stock(n); $('shoal').value = n; press('fish', n > 0);
+  store.set('swim', n > 0 ? 1 : 0); if (n) store.set('shoal', n);
+  readouts();
+}
+function setMix(next) {
+  mix = next; sortFish(); store.set('mix', mix.reduce((a, k) => a | 1 << k, 0));
+  [...$('kinds').children].forEach((e, i) => e.setAttribute('aria-pressed', mix.includes(i)));
+}
+function fillTank() {
+  $('kinds').innerHTML = SHOAL.map(f => `<button><img src="${f.pic}" alt="">${f.name}</button>`).join('');
+  [...$('kinds').children].forEach((e, i) => { e.onclick = () => {
+    const next = mix.includes(i) ? mix.filter(k => k !== i) : [...mix, i].sort();
+    if (next.length) setMix(next); else setShoal(0);          // taking the last kind out empties the tank
+    if (!fish.length && next.length) setShoal(store.get('shoal', 6));
+    wake();
+  }; });
+}
+$('fish').onclick = () => { const open = $('tank').hidden; if (open && !fish.length) setShoal(clamp(store.get('shoal', 6), 1, 12)); sheet(open && 'tank'); };
+$('shoal').oninput = () => { setShoal(+$('shoal').value); wake(); };
 $('cam').onclick = () => stream ? stopCam() : startCam();
 addEventListener('pagehide', stopCam);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stream) video.play().catch(() => { }); });
@@ -759,7 +933,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 function report() {
   $('diag').textContent = `Sensors: ${mode === 'tilt' ? `on, x ${pull.x.toFixed(2)} y ${pull.y.toFixed(2)}` : 'off'}. Page permission: ${allow.motion || 'not needed'}. Browser: ${asked}${sensorError ? ', ' + sensorError : ''}. ${hosted ? 'Embedded' : 'Standalone'}, ${iOS ? 'iOS' : phone ? 'Android or other phone' : 'computer'}. Readings: ${heard}${empty ? `, ${empty} empty` : ''}. Screen angle: ${turn}.`;
 }
-setInterval(() => { if (!$('panel').hidden) report(); }, 250);
+setInterval(() => { if (!$('panel').hidden && $('sense').open) report(); }, 250);
 
 let lock = null;
 async function stayAwake() { try { lock = await navigator.wakeLock.request('screen'); } catch { } }
@@ -819,9 +993,18 @@ function frame(now) {
 
 /* ---------- Controls ---------- */
 let idle;
-function wake() {
+function wake() {                       // controls step aside once you are playing with tilt
   $('dock').classList.remove('idle'); clearTimeout(idle);
-  idle = setTimeout(() => { if (mode === 'tilt' && $('panel').hidden && !$('dock').contains(document.activeElement?.matches(':focus-visible') ? document.activeElement : null)) $('dock').classList.add('idle'); }, 3500);
+  idle = setTimeout(() => {
+    if (mode === 'tilt' && !openSheet() && !$('bar').querySelector(':focus-visible')) $('dock').classList.add('idle');
+  }, 4000);
+}
+function readouts() {
+  for (const id of ['fill', 'thick', 'froth', 'shoal']) {
+    const e = $(id), at = (e.value - e.min) / (e.max - e.min);
+    e.style.setProperty('--at', `calc(13px + (100% - 26px) * ${at})`);
+    e.nextElementSibling.textContent = id === 'shoal' ? (fish.length || 'none') : e.value + '%';
+  }
 }
 const store = {get(k, d) { try { return +(localStorage.getItem('tank-' + k) ?? d); } catch { return d; } }, set(k, x) { try { localStorage.setItem('tank-' + k, x); } catch { } }};
 function apply() {
@@ -830,24 +1013,36 @@ function apply() {
   flip = 1 - .004 - .55 * Math.pow(t, 2.2);
   store.set('fill', $('fill').value); store.set('thick', $('thick').value);
   froth = $('froth').value / 100; store.set('froth', $('froth').value);
+  readouts();
 }
 $('fill').value = store.get('fill', 42); $('thick').value = store.get('thick', 25); $('froth').value = store.get('froth', 55); apply();
 $('fill').oninput = $('thick').oninput = $('froth').oninput = () => { apply(); wake(); };
 $('go').onclick = askMotion;
 const label = () => { $('rock').textContent = playing ? 'Stop rocking' : 'Rock by itself'; $('rock').setAttribute('aria-pressed', playing); };
 $('rock').onclick = () => { playing = !playing; label(); };
-$('set').onclick = () => { const p = $('panel'); p.hidden = !p.hidden; report(); $('set').setAttribute('aria-expanded', !p.hidden); wake(); };
-if (document.fullscreenEnabled) {
+$('set').onclick = () => sheet($('panel').hidden && 'panel');
+$('show').onclick = wake;
+addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
+  const root = document.documentElement, now = () => document.fullscreenElement || document.webkitFullscreenElement;
   $('full').hidden = false;
-  $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { });
+  $('full').onclick = async () => {
+    try { await (now() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (root.requestFullscreen || root.webkitRequestFullscreen).call(root)); }
+    catch { say('Full screen is not available here.', 3000); }
+  };
+  const flipIcon = () => {              // arrows point out to expand, in to shrink
+    const on = !!now();
+    $('full').querySelector('path').setAttribute('d', on ? 'M20 10h-6V4M14 10l6.5-6.5M4 14h6v6M10 14l-6.5 6.5' : 'M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5');
+    $('full').title = on ? 'Exit full screen' : 'Full screen'; $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+  };
+  document.addEventListener('fullscreenchange', flipIcon); document.addEventListener('webkitfullscreenchange', flipIcon);
 }
 const spot = e => [1 + e.offsetX / vw * W, 1 + (1 - e.offsetY / vh) * H];
 let seen = 0;
 canvas.onpointerdown = e => {
   canvas.setPointerCapture(e.pointerId); [finger.x, finger.y] = spot(e); finger.sx = finger.sy = 0; finger.on = true; seen = e.timeStamp;
-  finger.boat = !!boat && Math.hypot(finger.x - boat.x, finger.y - boat.y) < 9;
-  if (!$('panel').hidden) $('set').onclick();
-  wake();
+  finger.boat = !!boat && Math.hypot(finger.x - boat.x, finger.y - boat.y) < 6;
+  if (openSheet()) sheet();   // touching the glass plays, it does not call the controls back
 };
 canvas.onpointermove = e => {
   if (!finger.on) return;
@@ -856,7 +1051,7 @@ canvas.onpointermove = e => {
   finger.x = x; finger.y = y;
 };
 canvas.onpointerup = canvas.onpointercancel = () => { finger.on = false; };
-addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys[e.key] = true; wake(); });
+addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys[e.key] = true; if (e.key === 'Tab') wake(); });
 addEventListener('keyup', e => { keys[e.key] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'tilt') stayAwake(); });
@@ -864,13 +1059,13 @@ canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => { A = B = B2 = C = C2 = S = null; initGL(); targets(); });
 
 label(); wake();
-if (phone) say('Tap Use tilt to turn on the motion sensors, or drag to stir.');
+if (phone) say('Tap Tilt to use the motion sensors, or drag to stir.');
 if (!gl) say('This browser cannot draw the liquid because WebGL 2 is off.');
 else {
   initGL(); fit();
-  $('shoal').value = store.get('shoal', 4);
-  if (store.get('swim', 0)) $('fish').onclick();
-  if (store.get('boat', 0)) $('boat').onclick();
+  const saved = SHOAL.map((_, i) => i).filter(i => store.get('mix', 63) & 1 << i);
+  fillTank(); setMix(saved.length ? saved : mix); setShoal(store.get('swim', 0) ? clamp(store.get('shoal', 6), 1, 12) : 0);
+  style = clamp(store.get('style', 0) | 0, 0, FLEET.length - 1); fillTray(); setBoat(store.get('boat', 0) ? style : -1);
   requestAnimationFrame(frame);
 }
 }
