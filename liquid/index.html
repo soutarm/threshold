@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Blue liquid desk toy</title>
-<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship or tug) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship, tug, rubber ducky, pirate ship or speedboat) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3cb,#070a14);--ink:light-dark(#10204a,#eaf1ff);--panel:light-dark(#fffaf5,#141b30);--blue:light-dark(#0b4fe0,#58b4ff);--on:light-dark(#fff,#06122c)}
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);color-scheme:light dark;--bg:#a3dcfb;--ink:light-dark(#10204a,#eaf1ff);--panel:light-dark(#fffaf5,#141b30);--blue:light-dark(#0b4fe0,#58b4ff);--on:light-dark(#fff,#06122c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 [hidden]{display:none!important}
 #bar,#panel,#tray,#tank,#msg,#show,#full{position:absolute;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
 /* one toolbar: along the bottom, or down the right side when the window is short and wide */
-#bar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 16px);transition:opacity .3s,visibility .3s}
+#bar{left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 16px);transition:opacity .3s,visibility .3s}
 #bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:0 7px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.2}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #bar span{white-space:nowrap}
@@ -29,15 +29,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #pick img,#kinds img,#pick svg,#kinds svg{width:56px;height:56px;pointer-events:none}#pick svg,#kinds svg{padding:14px}
 #set[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .idle #bar{opacity:0;visibility:hidden}
-#show{right:14px;bottom:14px;width:48px;height:48px;border-radius:24px;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#show{right:calc(14px + var(--r));bottom:calc(14px + var(--b));width:48px;height:48px;border-radius:24px;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .idle #show{opacity:.72;visibility:visible}
-#full{right:14px;top:14px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:opacity .3s}
+#full{right:calc(14px + var(--r));top:calc(14px + var(--t));width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:opacity .3s}
 .idle #full{opacity:.72}
-#msg{left:calc(50% - 28px);top:14px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 88px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
-#panel,#tray,#tank{left:50%;bottom:80px;transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
+#msg{left:calc(50% - 28px);top:calc(14px + var(--t));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 88px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#panel,#tray,#tank{left:50%;bottom:calc(80px + var(--b));transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px - var(--t) - var(--b));overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
 #panel header,#tray header,#tank header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-weight:700;margin-right:-10px}
 #close,#shut,#shut2{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
-label{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;gap:8px;align-items:center;min-height:44px;font-size:15px}
+label{display:grid;grid-template-columns:78px minmax(0,1fr) 42px;gap:8px;align-items:center;min-height:44px;font-size:15px}
 output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
 input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue) 0 0) 0/var(--at,50%) 100% no-repeat,color-mix(in srgb,var(--ink) 20%,transparent)}
@@ -56,27 +56,44 @@ summary{min-height:44px;display:flex;align-items:center;font-size:14px;cursor:po
 summary::before{content:"+";width:18px;font-weight:700}details[open] summary::before{content:"\2212"}
 #diag{margin:0;font-size:13px;overflow-wrap:anywhere}
 @media(max-height:460px) and (min-aspect-ratio:1/1){
-  #bar{left:10px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none}
+  #bar{left:calc(10px + var(--l));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none}
   #bar button{height:min(52px,calc((100vh - 34px)/5));min-height:44px}
-  #panel,#tray,#tank{left:118px;top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 130px));max-height:calc(100% - 20px)}
+  #panel,#tray,#tank{left:calc(118px + var(--l));top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 130px - var(--l) - var(--r)));max-height:calc(100% - 20px)}
   #msg{left:calc(50% + 21px);max-width:min(440px,calc(100% - 186px))}
-  #show{right:auto;left:14px}
+  #show{right:auto;left:calc(14px + var(--l))}
 }
 @media(max-height:290px){#bar button span{display:none}}
 @media(prefers-reduced-motion:reduce){#bar,#show,#full{transition:none}}
+#hint{position:absolute;inset:0;pointer-events:none;transition:opacity .4s}
+#hint.gone{opacity:0}
+#hint p{position:absolute;left:50%;top:calc(66% + 34px);transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100% - 32px));margin:0;padding:9px 16px;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#hint svg{position:absolute;left:calc(50% - 22px);top:calc(66% - 26px);width:44px;height:44px;fill:#fff;stroke:#10204a;stroke-width:1.5;filter:drop-shadow(0 2px 5px #0006);animation:swish 2.4s ease-in-out infinite}
+#hint span{white-space:nowrap}
+#ring{position:absolute;left:-36px;top:-36px;width:72px;height:72px}
+#ring i{display:block;width:100%;height:100%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #10204a80,inset 0 0 0 1.5px #10204a80;animation:beat 1.6s ease-out infinite}
+@keyframes swish{0%,100%{transform:translateX(-64px) rotate(-10deg)}50%{transform:translateX(64px) rotate(10deg)}}
+@keyframes beat{0%{transform:scale(.6);opacity:0}30%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@media(max-height:460px) and (min-aspect-ratio:1/1){#hint p,#hint svg{margin-left:50px}#hint p{top:calc(58% + 30px);max-width:min(420px,calc(100% - 150px))}#hint svg{top:calc(58% - 26px)}}
+@media(prefers-reduced-motion:reduce){#hint svg,#ring i{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="A tank of coloured liquid that moves as the device is tilted"></canvas>
+<div id="hint" hidden>
+  <div id="ring"><i></i></div>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.500V4.700a1.600 1.600 0 0 1 3.200 0v5l5.300 1.100a2.300 2.300 0 0 1 1.800 2.700l-.8 4.200A4.200 4.200 0 0 1 14.400 21h-2.100a4.200 4.200 0 0 1-3.200-1.500l-4-4.800a1.500 1.500 0 0 1 2.200-2z"/></svg>
+  <p role="status"></p>
+</div>
 <div id="dock">
   <button id="full" aria-label="Enter full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></svg></button>
   <p id="msg" role="status" hidden></p>
   <section id="panel" aria-label="Options" hidden>
     <header>Options<button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <label for="hue">Colour<input id="hue" type="range" min="0" max="359" value="212"><output for="hue"><i></i></output></label>
-    <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="42"><output for="fill"></output></label>
-    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="25"><output for="thick"></output></label>
-    <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="55"><output for="froth"></output></label>
+    <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="50"><output for="fill"></output></label>
+    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="0"><output for="thick"></output></label>
+    <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="100"><output for="froth"></output></label>
+    <label for="pace">Rocking<input id="pace" type="range" min="20" max="200" step="5" value="100"><output for="pace"></output></label>
     <div id="more"><button id="rock" aria-pressed="true">Stop rocking</button><button id="reset">Reset</button><claude-share></claude-share></div>
     <details id="sense"><summary>Sensor details</summary><p id="diag"></p></details>
   </section>
@@ -87,7 +104,7 @@ summary::before{content:"+";width:18px;font-weight:700}details[open] summary::be
   <section id="tank" aria-label="Choose fish" hidden>
     <header>Fish<button id="shut2" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div id="kinds" role="group" aria-label="Varieties"></div>
-    <label for="shoal">How many<input id="shoal" type="range" min="0" max="12" value="6"><output for="shoal"></output></label>
+    <label for="shoal">How many<input id="shoal" type="range" min="0" max="12" value="1"><output for="shoal"></output></label>
   </section>
   <div id="bar" role="toolbar" aria-label="Controls">
     <button id="go" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.9 2-.9 4 0 6M21 9c.9 2 .9 4 0 6"/></svg><span>Tilt</span></button>
@@ -107,15 +124,17 @@ const canvas = $('c');
 const CELLS = 5600;        // interior cells, whatever the screen shape
 const PPC = 3.3;           // particles per full cell
 const G = 620;             // 1 g in cells/s^2, slower than life for a desk toy feel
+const WARM = .95, OVER = 1.7, EDGE = 1 / .875;
 const VMAX = 420, MIND = 0.5;
-const MAXP = Math.ceil(CELLS * PPC * 0.8);
+const PACK = 1.07;          // resting liquid packs a little tighter than its rest density
+const MAXP = Math.ceil(CELLS * PPC * 0.84);
 const px = new Float32Array(MAXP), py = new Float32Array(MAXP);
 const vx = new Float32Array(MAXP), vy = new Float32Array(MAXP);
 const foam = new Float32Array(MAXP), ox = new Float32Array(MAXP), oy = new Float32Array(MAXP);
 let count = 0, W = 0, H = 0, nx = 0, ny = 0;
-let u, v, u0, v0, wu, wv, solid, type, dens, fluid;
+let u, v, u0, v0, wu, wv, solid, type, dens, pres, fluid;
 let hn, hnx, hny, hStart, hIds = new Int32Array(MAXP);
-let flip = 0.95, iters = 28;
+let flip = 0.95, iters = 20;
 const clamp = (a, lo, hi) => a < lo ? lo : a > hi ? hi : a;
 
 function shape(w, h) {            // build the grid for this viewport shape
@@ -123,14 +142,14 @@ function shape(w, h) {            // build the grid for this viewport shape
   H = Math.round(CELLS / W);
   nx = W + 2; ny = H + 2;
   const n = nx * ny;
-  [u, v, u0, v0, wu, wv, dens] = Array.from({length: 7}, () => new Float32Array(n));
+  [u, v, u0, v0, wu, wv, dens, pres] = Array.from({length: 8}, () => new Float32Array(n));
   solid = new Uint8Array(n); type = new Uint8Array(n); fluid = new Int32Array(n);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++)
     solid[i * ny + j] = i && j && i < nx - 1 && j < ny - 1 ? 0 : 1;
   hnx = Math.ceil(nx / MIND) + 1; hny = Math.ceil(ny / MIND) + 1; hn = hnx * hny;
   hStart = new Int32Array(hn + 1);
 }
-const target = f => Math.min(MAXP, Math.round(W * H * PPC * f));
+const target = f => Math.min(MAXP, Math.round(W * H * PPC * (f * PACK + .004)));
 
 function seed(f) {                // settled pool at the bottom
   count = target(f);
@@ -238,6 +257,9 @@ function step(dt, gx, gy) {
     dens[d] += (1 - a) * (1 - b); dens[d + ny] += a * (1 - b); dens[d + ny + 1] += a * b; dens[d + 1] += (1 - a) * b;
   }
   fluid.subarray(0, nf).sort();
+  // cells along the glass only see part of the liquid around them: correct for it, or it packs in there and squirts
+  for (let j = 1; j <= H; j++) { dens[ny + j] *= EDGE; dens[W * ny + j] *= EDGE; }
+  for (let i = 1; i <= W; i++) { dens[i * ny + 1] *= EDGE; dens[i * ny + H] *= EDGE; }
   toGrid(u, wu, vx, 0, .5); toGrid(v, wv, vy, .5, 0);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const c = i * ny + j;
@@ -245,15 +267,25 @@ function step(dt, gx, gy) {
     if (solid[c] || (j && solid[c - 1])) v[c] = 0;
   }
   u0.set(u); v0.set(v);
-  for (let it = 0; it < iters; it++) for (let q = 0; q < nf; q++) {
-    const c = fluid[q], l = 1 - solid[c - ny], r = 1 - solid[c + ny], b = 1 - solid[c - 1], t = 1 - solid[c + 1];
+  // Start from the last step's pressure, so a deep pool is held up properly even with few passes,
+  // and sweep back and forth, so no side of the tank is always solved last.
+  for (let c = 0; c < pres.length; c++) if (!type[c]) pres[c] = 0;
+  for (let q = 0; q < nf; q++) {
+    const c = fluid[q], p = pres[c] *= WARM;
+    if (!solid[c - ny]) u[c] -= p; if (!solid[c + ny]) u[c + ny] += p;
+    if (!solid[c - 1]) v[c] -= p; if (!solid[c + 1]) v[c + 1] += p;
+  }
+  for (let it = 0; it < iters; it++) for (let n = 0; n < nf; n++) {
+    const c = fluid[it & 1 ? nf - 1 - n : n], l = 1 - solid[c - ny], r = 1 - solid[c + ny], b = 1 - solid[c - 1], t = 1 - solid[c + 1];
     let div = u[c + ny] - u[c] + v[c + 1] - v[c];
     const over = dens[c] - PPC;
     if (over > 0) div -= over * 1.2;
-    const p = -div / (l + r + b + t) * 1.85;
+    let p = -div / (l + r + b + t) * OVER;
+    if (pres[c] + p < 0) p = -pres[c];            // liquid pushes, it never sucks
+    pres[c] += p;
     u[c] -= l * p; u[c + ny] += r * p; v[c] -= b * p; v[c + 1] += t * p;
   }
-  const keep = Math.pow(flip, dt * 120);
+  const keep = Math.pow(flip, dt * 120) * (1 - .05 * Math.min(1, calm));   // at rest, stray jitter dies away
   fromGrid(u, u0, wu, vx, 0, .5, keep); fromGrid(v, v0, wv, vy, .5, 0, keep);
   aerate(dt, Math.hypot(gx, gy));
 }
@@ -319,11 +351,14 @@ function stir(x, y, sx, sy) {     // a finger drags the liquid along
 // Boat: a rigid body, held up by the liquid found at points spread over its hull. Units are cells.
 // len: half length, low and deck: hull bottom and top, lift: above 1 floats (higher rides higher), knobs: points that hit the glass
 const SCALE = .5, BI = 24 * SCALE * SCALE, FLEET = [
-  {id: 'rubber', name: 'Rubber boat', len: 6.2, low: -1.7, deck: 1.3, lift: 3.6, knobs: [[-7.4, 1.6], [7.5, 2.2], [-5.6, -1.7], [5.2, -1.7], [-7, 3]]},
-  {id: 'row', name: 'Row boat', len: 6, low: -2, deck: 1.4, lift: 2.7, knobs: [[-7.1, 1.7], [7.4, 2.1], [-4.6, -2], [4.6, -2], [-2.8, 4.1]]},
+  {id: 'rubber', name: 'Rubber boat', len: 6.2, low: -1.7, deck: 1.3, lift: 3.6, knobs: [[-7.4, 1.6], [7.5, 2.2], [-5.6, -1.7], [5.2, -1.7], [-7, 3], [-2.4, 6.9]]},
+  {id: 'row', name: 'Row boat', len: 6, low: -2, deck: 1.4, lift: 2.7, knobs: [[-7.1, 1.7], [7.4, 2.1], [-4.6, -2], [4.6, -2], [-1.4, 6.7]]},
   {id: 'yacht', name: 'Yacht', len: 6.2, low: -1.8, deck: 1.4, lift: 2.4, knobs: [[-6.8, 1.4], [7.8, 1.9], [-4.6, -1.8], [1, -3.5], [-.2, 11.6], [-5, 3]]},
   {id: 'battleship', name: 'Battleship', len: 7, low: -2, deck: 1.4, lift: 2.1, knobs: [[-8, 1.5], [8.2, 1.9], [-6.6, -2.1], [6.4, -2.1], [-.4, 8.4]]},
-  {id: 'tug', name: 'Tug', len: 6, low: -2.2, deck: 1.8, lift: 2.1, knobs: [[-7.2, 1.8], [7.5, 2], [-5.4, -2.2], [5.4, -2.2], [-3.6, 6.4], [.6, 9.4]]}
+  {id: 'tug', name: 'Tug', len: 6, low: -2.2, deck: 1.8, lift: 2.1, knobs: [[-7.2, 1.8], [7.5, 2], [-5.4, -2.2], [5.4, -2.2], [-3.6, 6.4], [.6, 9.4]]},
+  {id: 'duck', name: 'Rubber ducky', len: 5.2, low: -2.4, deck: 1.8, lift: 3, knobs: [[-7, 3.6], [6.3, .8], [-4.2, -2.4], [4.2, -2.4], [3, 7.9], [7.4, 4.8]]},
+  {id: 'pirate', name: 'Pirate ship', len: 6, low: -2.3, deck: 1.8, lift: 2.3, knobs: [[-7.4, 4], [7.6, 2.8], [-5, -2.3], [4.6, -2.3], [0, 11.6]]},
+  {id: 'speed', name: 'Speedboat', len: 6.2, low: -1.8, deck: 1.2, lift: 3, knobs: [[-7.2, 1.4], [8.1, 1.7], [-6, -1.8], [3.6, -1.8], [-1.8, 6.8]]}
 ];
 for (const b of FLEET) {
   for (const k of ['len', 'low', 'deck']) b[k] *= SCALE;
@@ -331,12 +366,12 @@ for (const b of FLEET) {
   b.hull = [];
   for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.15, .55, .92]) b.hull.push([x * b.len, b.low + (b.deck - b.low) * y]);
 }
-let style = 4;
+let style = 2;
 const SHOAL = [
   {name: 'Goldfish', size: 1}, {name: 'Angelfish', size: 1}, {name: 'Puffer', size: .95},
   {name: 'Shark', size: 1.5}, {name: 'Swordfish', size: 1.4}
 ];
-let mix = [0, 1, 2, 3, 4];                 // which varieties are in the tank
+let mix = [3];                 // which varieties are in the tank
 function sortFish() { fish.forEach((f, i) => { f.kind = mix[i % mix.length]; f.len = f.base * SHOAL[f.kind].size; }); }
 let boat = null, fish = [], roll = 0;        // roll: which way is up, smoothed, 0 = screen up
 const unwind = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -348,6 +383,7 @@ function launch() {
 function sail(dt, gx, gy) {
   const o = boat, n = 3, h = dt / n, {hull, knobs, lift, len, low, deck} = FLEET[style];
   let c = 1, s = 0;
+  o.help = finger.on && finger.boat || mode === 'tilt' && calm < .5 ? 4 : Math.max(0, (o.help || 0) - dt);
   for (let it = 0; it < n; it++) {
     c = Math.cos(o.a); s = Math.sin(o.a);
     let fx = gx, fy = gy, tq = 0, sub = 0;
@@ -361,8 +397,10 @@ function sail(dt, gx, gy) {
     }
     const m = Math.hypot(gx, gy);
     if (m > G * .15) {
-      const lean = unwind(Math.atan2(gx, -gy) - o.a);
-      tq += (Math.abs(lean) > 1.3 ? Math.sign(lean) * 4200 : Math.sin(lean) * 1500) * SCALE * SCALE * sub;       // weighted keel, never stays capsized
+      // A capsized boat stays over until it gets a hand: a press on it, or a real tilt of the phone.
+      const lean = unwind(Math.atan2(gx, -gy) - o.a), over = Math.abs(lean) > 1.3;
+      if (over && o.help > 0) tq = tq * .08 + Math.sign(lean) * 4200 * Math.max(sub, .5) * SCALE * SCALE;
+      else if (!over) tq += Math.sin(lean) * 1500 * sub * SCALE * SCALE;          // weighted keel
       const ax = -gy / m, ay = gx / m, off = ((W / 2 + 1 - o.x) * ax + (H / 2 + 1 - o.y) * ay) * 1.1 * sub;
       fx += ax * off; fy += ay * off;                                                            // drifts back off the glass
     }
@@ -383,9 +421,9 @@ function sail(dt, gx, gy) {
   // dunked: trapped air dribbles out until the boat is back at the surface
   const ux = -Math.sin(roll), uy = Math.cos(roll), top = deck + 1.5;
   o.under = wet(o.x, o.y) > .6 && wet(o.x + ux * top, o.y + uy * top) > .6 && wet(o.x + ux * top * 2, o.y + uy * top * 2) > .5;
-  if (o.under && Math.random() < dt * 24 && bubbles.length < MAXB) {
+  if (o.under && Math.random() < dt * 16 && bubbles.length < MAXB) {
     const [lx, ly] = hull[Math.random() * hull.length | 0];
-    bubbles.push({x: o.x + lx * c - ly * s, y: o.y + lx * s + ly * c, vx: o.vx * .4, vy: o.vy * .4, r: .16 + Math.random() * .24, life: 1.6 + Math.random(), age: 0, top: 0});
+    bubbles.push({x: o.x + lx * c - ly * s, y: o.y + lx * s + ly * c, vx: o.vx * .4, vy: o.vy * .4, r: .45 + Math.random() * .65, life: 1.8 + Math.random(), age: 0, top: 0});
   }
   for (let k = 0; k < count; k++) {           // the hull shoves the liquid it meets
     const dx = px[k] - o.x, dy = py[k] - o.y; if (dx * dx + dy * dy > 64) continue;
@@ -447,15 +485,67 @@ const say = (t, ms = 9000) => {
   $('msg').textContent = t; $('msg').hidden = !t; clearTimeout(sayTimer); wake();
   if (t) sayTimer = setTimeout(() => { $('msg').hidden = true; }, ms);
 };
-let S, art, progs, buf, pts = new Float32Array(MAXP * 4), bpts = new Float32Array(MAXB * 4), A, B, B2, C, C2, float16, bbuf, vidTex, vidTime = -1, stream = null, mirror = false;
+let S, art, beachTex, progs, buf, pts = new Float32Array(MAXP * 4), bpts = new Float32Array(MAXB * 4), A, B, B2, C, C2, float16, bbuf, vidTex, vidTime = -1, stream = null, mirror = false;
 const video = Object.assign(document.createElement('video'), {muted: true, playsInline: true, autoplay: true});
 video.setAttribute('playsinline', '');
 const RES = 4;                    // field texels per cell
 
+// The backdrop: a pale cartoon sky fading down to a sandy floor with a reef garden. No sea in it: the liquid is the sea.
+function paintBeach(w, h) {
+  const k = Math.min(1, 1800 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), m = Math.min(w, h), sand = h * .84;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const grad = (y0, y1, ...cs) => { const g = x.createLinearGradient(0, y0, 0, y1); cs.forEach((q, i) => g.addColorStop(i / (cs.length - 1), q)); return g; };
+  const blob = (fill, f) => { x.fillStyle = fill; x.beginPath(); f(); x.fill(); };
+  const oval = (fill, a, b, rx, ry, t = 0) => blob(fill, () => x.ellipse(a, b, rx, ry, t, 0, 7));
+  const stroke = (color, width, f) => { x.strokeStyle = color; x.lineWidth = width; x.lineCap = x.lineJoin = 'round'; x.beginPath(); f(); x.stroke(); };
+
+  x.fillStyle = grad(0, sand, '#74c6f8', '#a3dcfb', '#cdeefd', '#ecf9fc', '#fff3cf'); x.fillRect(0, 0, w, h);   // always paler than the liquid
+  // sun
+  { const a = w * .25, b = h * .17, q = m * .1;
+    x.save(); x.translate(a, b);
+    for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); blob(i % 2 ? '#ffe45c' : '#ffd02e', () => { const l = i % 2 ? 1.62 : 1.9; x.moveTo(-q * .2, -q * 1.2); x.lineTo(0, -q * l); x.lineTo(q * .2, -q * 1.2); x.closePath(); }); }
+    x.restore(); oval('#ffb81f', a, b, q * 1.06, q * 1.06); oval('#ffdc3d', a, b, q * .95, q * .95); oval('#fff0a0', a - q * .28, b - q * .3, q * .34, q * .24, -.6); }
+  // clouds
+  const cloud = (a, b, z) => { const puffs = [[-1, .1, .5], [-.45, -.28, .62], [.25, -.4, .72], [.9, -.02, .52]];
+    const body = dy => { for (const [px, py, pr] of puffs) { x.moveTo(a + (px + pr) * z, b + (py + dy) * z); x.arc(a + px * z, b + (py + dy) * z, pr * z, 0, 7); } x.rect(a - 1 * z, b + (dy + .05) * z, 1.9 * z, .5 * z); };
+    blob('#bfe6fb', () => body(.12)); blob('#ffffff', () => body(0)); };
+  cloud(w * .7, h * .15, m * .115); cloud(w * .43, h * .32, m * .075); cloud(w * .94, h * .33, m * .09); cloud(w * .04, h * .36, m * .08); if (w > h) { cloud(w * .52, h * .12, m * .08); cloud(w * .1, h * .1, m * .07); }
+  // sand
+  const shore = (dy, fill) => blob(fill, () => { x.moveTo(0, h); x.lineTo(0, sand + dy); for (let a = 0; a <= w + 8; a += 8) x.lineTo(a, sand + dy + Math.sin(a / m * 5) * m * .018 + Math.sin(a / m * 11 + 1) * m * .008); x.lineTo(w, h); x.closePath(); });
+  shore(-m * .018, '#fff8e0'); shore(0, grad(sand, h, '#ffe9ad', '#ffd27a'));
+  for (let i = 0; i < 70; i++) oval(i % 3 ? '#eeb95f' : '#fff6d8', rnd() * w, sand + (h - sand) * (.2 + .8 * rnd()), m * .005, m * .0035);
+
+  // reef garden
+  const weed = (a, b, z, color, dark) => { for (const [o, l, side] of [[-.16, .75, 1], [.02, 1.1, -1], [.2, .85, 1]]) {
+    const wav = off => { x.moveTo(a + o * z + off, b); for (let i = 1; i <= 14; i++) x.lineTo(a + o * z + off + Math.sin(i * .75 * side) * z * .07 * (i / 14 + .3), b - i / 14 * l * z); };
+    stroke(dark, z * .13, () => wav(0)); stroke(color, z * .085, () => wav(-z * .012)); } };
+  const coral = (a, b, z, color, light) => { const seg = [];
+    const grow = (px, py, t, l, d) => { const qx = px + Math.sin(t) * l, qy = py - Math.cos(t) * l; seg.push([px, py, qx, qy, d]); if (d < 3) { grow(qx, qy, t - .5 - rnd() * .2, l * .74, d + 1); grow(qx, qy, t + .48 + rnd() * .2, l * .7, d + 1); } };
+    grow(a, b, 0, z * .36, 0);
+    for (const [px, py, qx, qy, d] of seg) stroke(color, z * (.17 - d * .025), () => { x.moveTo(px, py); x.lineTo(qx, qy); });
+    for (const [px, py, qx, qy, d] of seg) stroke(light, z * .035, () => { x.moveTo(px - z * .03, py); x.lineTo(qx - z * .03, qy); }); };
+  const brain = (a, b, z, color, dark) => { blob(color, () => { x.arc(a, b, z * .42, Math.PI, 0); x.closePath(); }); for (let i = 0; i < 4; i++) stroke(dark, z * .035, () => { const q = z * (.1 + i * .085); x.arc(a, b, q, Math.PI * 1.08, Math.PI * 1.92); }); };
+  const tubes = (a, b, z, color, dark) => { for (const [o, l] of [[-.2, .55], [.02, .85], [.23, .45]]) { x.fillStyle = color; x.beginPath(); x.roundRect(a + (o - .1) * z, b - l * z, .2 * z, l * z + z * .04, [z * .06, z * .06, 0, 0]); x.fill(); oval(dark, a + o * z, b - l * z + z * .02, z * .085, z * .045); } };
+  const star = (a, b, z, color) => { blob(color, () => { for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5 - 1.3, q = z * (i % 2 ? .1 : .22); x.lineTo(a + Math.cos(t) * q, b + Math.sin(t) * q); } x.closePath(); }); stroke(color, z * .07, () => { for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5 - 1.3, q = z * (i % 2 ? .1 : .22); x.lineTo(a + Math.cos(t) * q, b + Math.sin(t) * q); } x.closePath(); }); };
+  const plants = [(a, b, z) => weed(a, b, z * 1.15, '#3bd267', '#148f45'), (a, b, z) => coral(a, b, z * .85, '#ff4f7b', '#ffa3b9'), (a, b, z) => brain(a, b, z * .85, '#ffb02e', '#d97a0c'), (a, b, z) => weed(a, b, z * .9, '#9be33c', '#4e9e1d'),
+    (a, b, z) => tubes(a, b, z * .75, '#c06bff', '#6d28b8'), (a, b, z) => coral(a, b, z * .95, '#ff8126', '#ffc18a'), (a, b, z) => weed(a, b, z * 1.3, '#25c98a', '#0c8059'), (a, b, z) => brain(a, b, z * .65, '#ff7ac0', '#cf3b8c')];
+  const n = Math.max(5, Math.round(w / (m * .13))), z = m * .12;
+  for (let row = 0; row < 2; row++) for (let i = 0; i < n; i++) {
+    if (row && rnd() < .35) continue;
+    plants[(i * 3 + row * 4 + (i >> 3)) % 8]((i + .5 + (rnd() - .5) * .5 + row * .4) / n * w, row ? h * .985 : sand + (h - sand) * .38, z * (row ? .78 : 1) * (.85 + rnd() * .3));
+  }
+  star(w * .3, h * .955, m * .11, '#ff6a3d'); star(w * .83, h * .94, m * .085, '#ffcf33');
+
+  gl.bindTexture(gl.TEXTURE_2D, beachTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+}
+
 // Toys are painted once, part by part, as glossy moulded plastic, then drawn as bendable strips.
 const TILE = 512, U = TILE / 17, BASE = 400;
 function paint() {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1536;
   const x = c.getContext('2d');
   let unit = U;
   const P = f => { const p = new Path2D(); f(p); return p; };
@@ -478,9 +568,19 @@ function paint() {
   const rib = (path, w = .2) => { x.save(); x.translate(0, -w * .55); line('rgba(10,12,45,.34)', w, path); x.restore(); line('rgba(255,255,255,.42)', w * .7, path); };
   const cut = (a, b, c2, d) => P(p => { p.moveTo(a, b); p.lineTo(c2, d); });
 
+  // a peg figure: one-piece body, ball head, cap
+  const man = (a, b, shirt, cap) => {
+    part(shirt, P(p => { p.moveTo(a - 1.5, b); p.lineTo(a - 1.25, b + 2.2); p.bezierCurveTo(a - 1.1, b + 3.5, a + 1.1, b + 3.5, a + 1.25, b + 2.2); p.lineTo(a + 1.5, b); p.closePath(); }), 1);
+    part('#f7c08a', ball(a, b + 4.2, 1.35), 1);
+    part(cap, P(p => { p.moveTo(a - 1.45, b + 4.55); p.bezierCurveTo(a - 1.4, b + 6.4, a + 1.4, b + 6.4, a + 1.45, b + 4.75); p.lineTo(a + 2.3, b + 4.6); p.lineTo(a + 2.25, b + 4.2); p.closePath(); }), .8);
+    flat('#101426', ball(a + .65, b + 3.95, .2));
+  };
+  const arm = (shirt, x0, y0, x1, y1) => { line(shirt, .95, cut(x0, y0, x1, y1)); line('rgba(255,255,255,.35)', .22, cut(x0, y0 + .2, x1, y1 + .2)); part('#f7c08a', ball(x1, y1, .52), .5); };
+
   // each boat is two or three solid mouldings snapped together
   const draw = {
     rubber() {
+      man(-2.4, 1, '#2563d9', '#f03a2e'); arm('#2563d9', -3, 3.2, -5.6, 3);
       part('#3d4450', box(-7.5, -2.8, 1, 5, .4), .8); part('#3d4450', box(-8, 1.2, 2.2, 2.2, .6), 1);
       const tube = P(p => { p.moveTo(-5.4, 1.9); p.lineTo(3.6, 1.9); p.bezierCurveTo(5.2, 2, 5.8, 3.1, 6.8, 3); p.bezierCurveTo(8.3, 2.8, 8, 1, 7.2, 0); p.bezierCurveTo(6.4, -1.3, 5.4, -1.9, 3.8, -1.9); p.lineTo(-5.4, -1.9); p.bezierCurveTo(-7.8, -1.9, -7.8, 1.9, -5.4, 1.9); });
       part('#ff7f11', tube, 1.8);
@@ -488,11 +588,13 @@ function paint() {
       shine(-1.4, 1.15, 2, .42); 
     },
     row() {
+      man(-1.4, .8, '#f03a2e', '#2563d9');
       const hull = P(p => { p.moveTo(-7.3, 2.3); p.quadraticCurveTo(0, 1, 7.6, 2.7); p.bezierCurveTo(7.2, .2, 6, -2.2, 3.6, -2.2); p.lineTo(-3.8, -2.2); p.bezierCurveTo(-6, -2.2, -7, 0, -7.3, 2.3); });
       part('#1fa653', hull, 1.8);
       inside(hull, () => rib(P(p => { p.moveTo(-8, 1.1); p.quadraticCurveTo(0, -.2, 8, 1.5); }), .32));
       shine(-3.4, -.35, 2.2, .42, -.03);
       x.save(); x.translate(0, 1.2); x.rotate(-.9); part('#ffc91f', box(-4, -.35, 7, .7, .35), .7); part('#ffc91f', box(2.6, -.85, 3, 1.7, .7), .9); x.restore();
+      arm('#f03a2e', -1.2, 3.1, -.9, 2.4);
     },
     yacht() {
       part('#f03a2e', P(p => { p.moveTo(-.1, 11.4); p.quadraticCurveTo(-.5, 11.8, -.8, 11); p.quadraticCurveTo(-2, 6.4, -5.2, 3.4); p.quadraticCurveTo(-5.5, 2.8, -4.8, 2.8); p.lineTo(5.6, 2.8); p.quadraticCurveTo(6.4, 2.9, 5.9, 3.5); p.quadraticCurveTo(2.4, 6.8, .5, 11); p.quadraticCurveTo(.2, 11.7, -.1, 11.4); }), 1.8);
@@ -513,6 +615,33 @@ function paint() {
       for (const a of [-3.1, .3]) { flat('#b87f00', ball(a, 3.3, .72)); flat('#ffe383', P(p => p.arc(a, 3.3, .72, 3.5, 5.9))); }
       const hull = P(p => { p.moveTo(-7.3, 2.3); p.lineTo(7.4, 2.6); p.quadraticCurveTo(8.2, 2.5, 8, 1.8); p.bezierCurveTo(7.4, -.4, 6.8, -2.4, 4.8, -2.4); p.lineTo(-4.9, -2.4); p.bezierCurveTo(-6.9, -2.2, -7.6, .2, -7.3, 2.3); });
       part('#ee3325', hull, 1.8); inside(hull, () => rib(cut(-9, 1.1, 9, 1.4), .34)); shine(-3.4, .1, 2.4, .46);
+    },
+    duck() {
+      const y = '#ffd21c';
+      const body = P(p => { p.moveTo(-7.2, 4); p.quadraticCurveTo(-7.6, 4.2, -7.5, 3.4); p.bezierCurveTo(-7.4, -.2, -6, -2.6, -3, -2.6); p.lineTo(3, -2.6); p.bezierCurveTo(6.4, -2.6, 7.2, 1.4, 5.2, 3.4); p.lineTo(1.2, 4.2); p.bezierCurveTo(-.4, 1.8, -4.6, 1.4, -7.2, 4); });
+      part(y, body, 1.8);
+      part('#ff7f11', P(p => { p.moveTo(5, 5.9); p.quadraticCurveTo(6.6, 6, 7.9, 5.4); p.quadraticCurveTo(8.2, 5, 7.4, 4.8); p.quadraticCurveTo(8, 4.4, 7.2, 4.1); p.quadraticCurveTo(6, 3.8, 4.8, 4.2); p.closePath(); }), .8);
+      part(y, ball(3, 5.2, 2.85), 1.7);
+      rib(P(p => { p.moveTo(-4.6, 1.1); p.bezierCurveTo(-3.8, -1.6, 1, -1.6, 2, .9); p.quadraticCurveTo(.4, .2, -.6, 1.2); }), .34);
+      flat('#101426', ball(4.1, 5.9, .55)); flat('#ffffff', ball(3.95, 6.15, .2));
+      shine(1.9, 7, 1.3, .45, .5); shine(-4.6, -.2, .5, 1.3, .3, .7);
+    },
+    pirate() {
+      part('#5b3216', box(-.3, 1, .7, 11, .3), .7);
+      part('#23262e', P(p => { p.moveTo(.4, 12); p.lineTo(3.4, 11.3); p.lineTo(.4, 10.5); p.closePath(); }), .6);
+      part('#23262e', P(p => { p.moveTo(-3.6, 9.7); p.quadraticCurveTo(.2, 10.2, 4.2, 9.7); p.quadraticCurveTo(5.8, 7, 4.8, 3.9); p.quadraticCurveTo(.6, 4.8, -3.4, 3.9); p.quadraticCurveTo(-2, 7, -3.6, 9.7); }), 1.5);
+      flat('#ffffff', ball(1.3, 7.4, 1.35)); flat('#ffffff', box(.6, 5.4, 1.4, 1.2, .3)); flat('#23262e', ball(.8, 7.4, .38)); flat('#23262e', ball(1.85, 7.4, .38));
+      const hull = P(p => { p.moveTo(-7.6, 4.4); p.lineTo(-3.8, 4.2); p.lineTo(-3.4, 2.1); p.lineTo(4, 2.1); p.quadraticCurveTo(6, 2.3, 8, 3.4); p.quadraticCurveTo(8.3, 3, 7.6, 2.2); p.bezierCurveTo(6.8, -.4, 6, -2.4, 4, -2.4); p.lineTo(-4.4, -2.4); p.bezierCurveTo(-6.6, -2.2, -7.4, 1, -7.6, 4.4); });
+      part('#a35a25', hull, 1.8);
+      inside(hull, () => { rib(P(p => { p.moveTo(-8, 1.5); p.quadraticCurveTo(0, .4, 8, 1.7); }), .32); for (const a of [-3, 0, 3]) { flat('#3b1d0b', box(a - .5, -.9, 1, 1, .2)); } });
+      part('#ffc91f', box(-7, 2.3, 1.7, 1.2, .3), .6);
+    },
+    speed() {
+      part('#3d4450', box(-7.6, -.6, 1.7, 3, .5), .9);
+      man(-1.8, .8, '#ffc91f', '#10a5b8');
+      part('#bfeaf5', P(p => { p.moveTo(.2, 1.2); p.lineTo(1.2, 3.9); p.lineTo(1.9, 3.9); p.lineTo(3.4, 1.2); p.closePath(); }), .8);
+      const hull = P(p => { p.moveTo(-6.8, 1.6); p.lineTo(-3.9, 1.6); p.lineTo(.4, 1.9); p.bezierCurveTo(4, 2.3, 6.6, 2, 8.2, 1.6); p.bezierCurveTo(6.8, -.6, 5, -1.9, 2.6, -1.9); p.lineTo(-6.4, -1.9); p.quadraticCurveTo(-7, -1.8, -6.8, 1.6); });
+      part('#10b3c6', hull, 1.7); inside(hull, () => { rib(P(p => { p.moveTo(-8, .5); p.quadraticCurveTo(2, .5, 9, 1.5); }), .32); }); shine(-3, -.4, 2.4, .42);
     }
   };
   FLEET.forEach((b, i) => {
@@ -533,7 +662,7 @@ function paint() {
   ];
   shapes.forEach(([color, ex, ey, f], i) => {
     const X = TILE + i * 256, body = P(p => { f(p); p.closePath(); });
-    x.save(); x.beginPath(); x.rect(X, TILE, 256, 256); x.clip(); x.translate(X + 128, TILE + 128); x.scale(100, -100);
+    x.save(); x.beginPath(); x.rect(X, 2 * TILE, 256, 256); x.clip(); x.translate(X + 128, 2 * TILE + 128); x.scale(100, -100);
     x.lineJoin = 'round'; x.strokeStyle = color; x.lineWidth = .07; x.stroke(body);      // soft moulded corners
     part(color, body, 1.5);
     inside(body, () => {
@@ -544,7 +673,7 @@ function paint() {
     flat('#ffffff', ball(ex, ey, i === 4 ? .1 : .145)); flat('#101426', ball(ex + .025, ey, i === 4 ? .055 : .08));
     x.restore();
     const t = document.createElement('canvas'); t.width = t.height = 168;
-    t.getContext('2d').drawImage(c, X, TILE, 256, 256, 4, 4, 160, 160); SHOAL[i].pic = t.toDataURL();
+    t.getContext('2d').drawImage(c, X, 2 * TILE, 256, 256, 4, 4, 160, 160); SHOAL[i].pic = t.toDataURL();
   });
   art = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, art);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -564,9 +693,9 @@ function drawToys() {
   };
   for (const f of fish) {
     const side = Math.abs(f.face) < .35 ? .35 * (Math.sign(f.face) || 1) : f.face, k = f.len * 1.28;
-    put(f.x, f.y, roll + f.pitch * Math.sign(side), k * side, k, 0, 1, f.beat, [.25 + f.kind * .125, .5, .125, .25]);
+    put(f.x, f.y, roll + f.pitch * Math.sign(side), k * side, k, 0, 1, f.beat, [.25 + f.kind * .125, 2 / 3, .125, 1 / 6]);
   }
-  if (boat) put(boat.x, boat.y, boat.a, 8.5 * SCALE, 8.5 * SCALE, (BASE - TILE / 2) / U * SCALE, 0, 0, [(style % 4) * .25, (style >> 2) * .5, .25, .5]);
+  if (boat) put(boat.x, boat.y, boat.a, 8.5 * SCALE, 8.5 * SCALE, (BASE - TILE / 2) / U * SCALE, 0, 0, [(style % 4) * .25, (style >> 2) / 3, .25, 1 / 3]);
   gl.disable(gl.BLEND);
 }
 
@@ -587,6 +716,8 @@ function initGL() {
   paint();
   float16 = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
   buf = gl.createBuffer(); bbuf = gl.createBuffer();
+  beachTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, beachTex);
+  for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
   vidTex = gl.createTexture(); vidTime = -1; gl.bindTexture(gl.TEXTURE_2D, vidTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
   for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
@@ -606,8 +737,7 @@ function initGL() {
     blur: program(QUAD, 'in vec2 uv;uniform sampler2D t;uniform vec2 d,inset;out vec4 o;void main(){vec4 a=vec4(0);float n=0.;for(int i=-6;i<=6;i++){float x=float(i)/3.,w=exp(-x*x*.5);a+=w*texture(t,clamp(uv+d*x,inset,1.-inset));n+=w;}o=a/n;}'),
     shade: program(QUAD, `
 in vec2 uv;out vec4 o;
-uniform sampler2D a,b,c,vid,toy;uniform float toys;uniform vec2 inset,size,px,g,fitv;uniform float night,time,cam;
-float rr(vec2 p,vec2 h,float r){vec2 q=abs(p)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+uniform sampler2D a,b,c,vid,toy,beach;uniform float toys;uniform vec2 inset,size,px,g,fitv;uniform float night,time,cam;
 vec2 up,L;float reach;
 uniform float tint;
 vec3 dye(vec3 c){
@@ -615,21 +745,10 @@ vec3 dye(vec3 c){
   float h=M==c.r?(c.g-c.b)/d:M==c.g?2.+(c.b-c.r)/d:4.+(c.r-c.g)/d;
   vec3 r=m+d*clamp(abs(mod(h+tint*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.),w=vec3(.3,.59,.11);return r*mix(1.,clamp(dot(c,w)/dot(r,w),.4,1.3),.45);
 }
-float disc(vec2 p,vec2 c,float r){float d=length(p-c);return smoothstep(r,r*.82,d)*(.72+.28*smoothstep(r*.6,r,d));}
-// whatever stands behind the glass: the camera picture, or a softly lit room
+// whatever stands behind the glass: the camera picture, or the painted beach
 vec3 behind(vec2 p){
-  if(cam>.5)return texture(vid,(clamp(p,0.,1.)-.5)*fitv+.5).rgb;
-  vec2 q=(p-.5)*size;float h=clamp(dot(q,up)/reach*.5+.5,0.,1.);
-  vec3 k=mix(mix(vec3(1.,.80,.64),vec3(.05,.06,.12),night),mix(vec3(1.,.985,.96),vec3(.10,.13,.24),night),h);
-  float m=min(size.x,size.y);vec3 glow=mix(vec3(1.,.62,.36),vec3(1.,.66,.38),night);float w=mix(.34,.55,night);
-  k=mix(k,glow,disc(q,vec2(-.26,.38)*m,.17*m)*w);
-  k=mix(k,mix(vec3(1.,.93,.80),vec3(1.,.82,.55),night),disc(q,vec2(.24,.16)*m,.25*m)*w);
-  k=mix(k,glow,disc(q,vec2(.05,-.42)*m,.20*m)*w);
-  k=mix(k,mix(vec3(1.,.93,.80),vec3(1.,.82,.55),night),disc(q,vec2(-.38,-.30)*m,.13*m)*w);
-  k=mix(k,glow,disc(q,vec2(.75,-.12)*m,.22*m)*w);
-  k=mix(k,glow,disc(q,vec2(-.85,.10)*m,.24*m)*w);
-  k=mix(k,mix(vec3(1.,.93,.80),vec3(1.,.82,.55),night),disc(q,vec2(.36,-.80)*m,.16*m)*w);
-  return k;
+  p=clamp(p,0.,1.);
+  return cam>.5?texture(vid,(p-.5)*fitv+.5).rgb:texture(beach,p).rgb;
 }
 float wave(vec2 w){return sin(w.x*1.7+time*.6+sin(w.y*1.3-time*.4)*1.6)+sin(w.y*2.1-time*.5+sin(w.x*1.1+time*.3)*1.8);}
 void main(){
@@ -658,8 +777,11 @@ void main(){
   vec2 rp=.5+(uv-.5)*.93+bend;
   vec3 seen=vec3(behind(rp+bend*.10).r,behind(rp).g,behind(rp-bend*.10).b);
   // red is swallowed first, blue passes: deeper liquid is a deeper blue
-  float thick=mix(.45,1.,deep)*mix(1.45,.85,smoothstep(0.,.8,hgt));
+  float thick=mix(.45,1.,deep)*mix(1.45,.85,smoothstep(0.,.8,hgt))*mix(.80,1.,cam);
   vec3 pass=pow(dye(exp(-vec3(2.3,.62,.10))),vec3(thick));
+  // the painted reef keeps some of its own strong colour, the pale backdrop takes the liquid's
+  float vivid=max(seen.r,max(seen.g,seen.b))-min(seen.r,min(seen.g,seen.b))+max(seen.r-seen.b-.2,0.);
+  pass=mix(pass,vec3(.88),.5*smoothstep(.38,.7,vivid)*(1.-cam));
   vec3 col=seen*pass+dye(mix(vec3(.0,.10,.24),vec3(.0,.09,.30),night))*thick*mix(1.,1.5,cam);
   float sp=fa.g/raw;
   col=mix(col,dye(vec3(.40,.82,1.)),clamp(sp,0.,1.)*.28*(1.-deep*.4));
@@ -679,15 +801,9 @@ void main(){
   vec3 k=mix(bg,col,smoothstep(.28-aa,.28+aa,fa.r));
 
   // glass front
-  vec2 P=(uv-.5)*px;float m=min(px.x,px.y),d=rr(P,px*.5,m*.075),t=m/400.;
-  vec2 Q=normalize(P/px+1e-5);
-  k+=smoothstep(9.*t,0.,-d)*(.10+.22*max(dot(Q,L),0.));
-  k+=smoothstep(1.6*t,0.,abs(d+7.*t))*.30*max(dot(Q,L),.15);
-  k*=1.-smoothstep(5.*t,0.,-d)*.18;
+  vec2 P=(uv-.5)*px;float m=min(px.x,px.y);
   float band=dot(P/m,normalize(vec2(1,.55)))+.18;
   k+=.028*(smoothstep(.0,.01,band)-smoothstep(.13,.14,band)+smoothstep(.17,.18,band)-smoothstep(.20,.21,band));
-  vec3 outc=mix(vec3(1.,.89,.796),vec3(.0275,.039,.078),night);
-  k=mix(k,outc,smoothstep(-.7,.7,d));
   k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;
   o=vec4(k,1);
 }`)
@@ -704,6 +820,7 @@ function tex(w, h, bytes) {
   return {t, f, w, h};
 }
 function targets() {
+  paintBeach(canvas.width, canvas.height);
   for (const x of [A, B, B2, C, C2, S]) if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }
   A = tex(W * RES, H * RES);
   B = tex(W * 2, H * 2); B2 = tex(W * 2, H * 2); C = tex(W, H); S = tex(canvas.width, canvas.height, true); C2 = tex(W, H);
@@ -714,8 +831,6 @@ function blur(src, tmp, out, cells) {
   bind(tmp); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(at.d, cells / W, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   bind(out); gl.bindTexture(gl.TEXTURE_2D, tmp.t); gl.uniform2f(at.d, 0, cells / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
-const darkMode = matchMedia('(prefers-color-scheme:dark)');
-const isNight = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : darkMode.matches; };
 function draw(gx, gy, time) {
   for (let k = 0, q = 0; k < count; k++) { pts[q++] = px[k]; pts[q++] = py[k]; pts[q++] = Math.min(1, Math.hypot(vx[k], vy[k]) / 260); pts[q++] = foam[k]; }
   gl.activeTexture(gl.TEXTURE0);
@@ -743,12 +858,13 @@ function draw(gx, gy, time) {
     gl.uniform2f(at.fitv, mirror ? -f[0] : f[0], f[1]);
   }
   gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, S.t); gl.uniform1i(at.toy, 4); gl.uniform1f(at.toys, toys ? 1 : 0);
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, beachTex); gl.uniform1i(at.beach, 5);
   gl.uniform1i(at.vid, 3); gl.uniform1f(at.cam, cam);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
   [A, B, C].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); });
   gl.uniform1i(at.a, 0); gl.uniform1i(at.b, 1); gl.uniform1i(at.c, 2);
   gl.uniform2f(at.inset, 1.1 / W, 1.1 / H); gl.uniform2f(at.size, W, H); gl.uniform2f(at.px, canvas.width, canvas.height);
-  gl.uniform2f(at.g, gx / G, gy / G); gl.uniform1f(at.night, isNight() ? 1 : 0); gl.uniform1f(at.time, time % 3600); gl.uniform1f(at.tint, tint);
+  gl.uniform2f(at.g, gx / G, gy / G); gl.uniform1f(at.night, 0); gl.uniform1f(at.time, time % 3600); gl.uniform1f(at.tint, tint);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (bubbles.length) {
     let q = 0;
@@ -903,7 +1019,7 @@ const SHEETS = {panel: 'set', tray: 'boat', tank: 'fish'};       // sheet: the b
 const openSheet = () => Object.keys(SHEETS).find(k => !$(k).hidden);
 function sheet(name) {                        // show one sheet, or none
   for (const k in SHEETS) { $(k).hidden = k !== name; $(SHEETS[k]).setAttribute('aria-expanded', k === name); }
-  if (name) $('msg').hidden = true;
+  if (name) { $('msg').hidden = true; endHint(); }
   if (name === 'panel') report();
   wake();
 }
@@ -941,11 +1057,11 @@ function fillTank() {
     if (i === SHOAL.length) { setShoal(0); return wake(); }
     const next = !fish.length ? [i] : mix.includes(i) ? mix.filter(k => k !== i) : [...mix, i].sort();
     if (next.length) setMix(next); else setShoal(0);          // taking the last kind out empties the tank
-    if (!fish.length && next.length) setShoal(store.get('shoal', 6));
+    if (next.length && fish.length < next.length) setShoal(Math.max(next.length, fish.length || store.get('shoal', 1)));   // room for one of each
     wake();
   }; });
 }
-$('fish').onclick = () => { const open = $('tank').hidden; if (open && !fish.length) setShoal(clamp(store.get('shoal', 6), 1, 12)); sheet(open && 'tank'); };
+$('fish').onclick = () => { const open = $('tank').hidden; if (open && !fish.length) setShoal(clamp(store.get('shoal', 1), 1, 12)); sheet(open && 'tank'); };
 $('shoal').oninput = () => { setShoal(+$('shoal').value); wake(); };
 $('cam').onclick = () => stream ? stopCam() : startCam();
 addEventListener('pagehide', stopCam);
@@ -965,7 +1081,7 @@ const rocks = !matchMedia('(prefers-reduced-motion:reduce)').matches;   // rocks
 let playing = rocks;
 let sway = 0, still = 0, sx0 = 0, sy0 = -1;
 let vw = 0, vh = 0, turn = angle(), clock = 0, last = 0, cost = 4, nudge = 0;
-let level = 0, tint = 0;                // tint: hue shift away from the original blue, in turns
+let pace = 1, sweep = .2, level = 0, tint = 0;                // tint: hue shift away from the original blue, in turns
 const grav = {x: 0, y: -G}, keys = {}, finger = {on: false, x: 0, y: 0, sx: 0, sy: 0};
 
 function fit() {
@@ -978,6 +1094,13 @@ function fit() {
   if (count) reshape(w, h, quarter); else { shape(w, h); seed(level); }
   targets();
 }
+// Widest lean that keeps the whole floor of the tank covered. A wide tank runs dry at one end sooner,
+// and rocking near the liquid's own rhythm piles it up further, so both rein it in.
+function rockLimit() {
+  const depth = clamp(level, .35, .5) * H, own = Math.sqrt(G * Math.PI / W * Math.tanh(Math.PI * depth / W)), w = 1.04 * pace / own;
+  return Math.min(.48, Math.atan(2 * depth / W) * KEEP * Math.max(.3, 1 - w * w));
+}
+const KEEP = .64;
 function frame(now) {
   requestAnimationFrame(frame);
   if (gl.isContextLost()) return;
@@ -990,8 +1113,9 @@ function frame(now) {
     x = pull.x * c - pull.y * s; y = pull.x * s + pull.y * c;
   } else {
     nudge += (((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * .9 - nudge) * Math.min(1, dt * 6);
-    clock += dt; sway += ((playing ? 1 : 0) - sway) * Math.min(1, dt * 1.5);
-    const a = (Math.sin(clock * 1.35) * .36 + Math.sin(clock * .53) * .12) * sway + nudge;
+    clock += dt * pace; sway += ((playing ? 1 : 0) - sway) * Math.min(1, dt * 1.5);
+    sweep += (rockLimit() - sweep) * Math.min(1, dt * 2);
+    const a = (Math.sin(clock * 1.04) * .75 + Math.sin(clock * .408) * .25) * sweep * sway + nudge;
     x = Math.sin(a); y = -Math.cos(a);
   }
   // Held steady? Then let the swell die down instead of ringing on, most of all in a wide tank.
@@ -1009,16 +1133,17 @@ function frame(now) {
   if (boat) sail(dt, grav.x, grav.y);
   swim(dt);
   cost += (performance.now() - t0 - cost) * .05;
-  if (cost > 11 && iters > 12) iters--; else if (cost < 7 && iters < 28) iters++;
+  if (cost > 11 && iters > 12) iters--; else if (cost < 7 && iters < 20) iters++;
+  if (hinting && boat) $('ring').style.transform = `translate(${(boat.x - 1) / W * vw}px,${(1 - (boat.y - 1) / H) * vh - 6}px)`;
   draw(grav.x, grav.y, now / 1000);
 }
 
 /* ---------- Controls ---------- */
 let idle;
-function wake() {                       // controls step aside once you are playing with tilt
+function wake() {                       // controls step aside after a few seconds, tilt or not
   $('dock').classList.remove('idle'); clearTimeout(idle);
   idle = setTimeout(() => {
-    if (mode === 'tilt' && !openSheet() && !$('bar').querySelector(':focus-visible')) $('dock').classList.add('idle');
+    if (!openSheet() && !$('bar').querySelector(':focus-visible')) $('dock').classList.add('idle');
   }, 4000);
 }
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
@@ -1026,7 +1151,7 @@ function readouts() {
   const h = +$('hue').value, c = `hsl(${h} 90% 50%)`;
   $('hue').style.setProperty('--c', c); $('hue').nextElementSibling.style.setProperty('--c', c);
   $('hue').setAttribute('aria-valuetext', HUES[Math.round(h / 30) % 12]);
-  for (const id of ['fill', 'thick', 'froth', 'shoal']) {
+  for (const id of ['fill', 'thick', 'froth', 'pace', 'shoal']) {
     const e = $(id), at = (e.value - e.min) / (e.max - e.min);
     e.style.setProperty('--at', `calc(13px + (100% - 26px) * ${at})`);
     e.nextElementSibling.textContent = id === 'shoal' ? (fish.length || 'none') : e.value + '%';
@@ -1039,12 +1164,20 @@ function apply() {
   const t = $('thick').value / 100;
   flip = 1 - .004 - .55 * Math.pow(t, 2.2);
   store.set('fill', $('fill').value); store.set('thick', $('thick').value);
+  pace = $('pace').value / 100; store.set('pace', $('pace').value);
   froth = $('froth').value / 100; store.set('froth', $('froth').value);
   readouts();
 }
-$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 42); $('thick').value = store.get('thick', 25); $('froth').value = store.get('froth', 55); apply();
-$('hue').oninput = $('fill').oninput = $('thick').oninput = $('froth').oninput = () => { apply(); wake(); };
-$('reset').onclick = () => { for (const id of ['hue', 'fill', 'thick', 'froth']) $(id).value = $(id).defaultValue; apply(); wake(); };
+// the page used to save its old defaults on every visit: drop those, keep anything that was changed
+{
+  const v = store.get('v', 0), drop = (list, before) => { if (v < before) for (const [k, old] of list) try { if (store.get(k, -1) === old) localStorage.removeItem('tank-' + k); } catch { } };
+  drop([['thick', 25], ['froth', 55], ['boat', 0], ['swim', 0], ['mix', 31], ['shoal', 6]], 2);
+  drop([['fill', 42]], 3);
+  store.set('v', 3);
+}
+$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 50); $('thick').value = store.get('thick', 0); $('froth').value = store.get('froth', 100); $('pace').value = store.get('pace', 100); apply();
+$('hue').oninput = $('fill').oninput = $('thick').oninput = $('froth').oninput = $('pace').oninput = () => { apply(); wake(); };
+$('reset').onclick = () => { for (const id of ['hue', 'fill', 'thick', 'froth', 'pace']) $(id).value = $(id).defaultValue; apply(); wake(); };
 $('go').onclick = askMotion;
 const label = () => { $('rock').textContent = playing ? 'Stop rocking' : 'Rock by itself'; $('rock').setAttribute('aria-pressed', playing); };
 $('rock').onclick = () => { playing = !playing; label(); };
@@ -1070,6 +1203,7 @@ let seen = 0;
 canvas.onpointerdown = e => {
   canvas.setPointerCapture(e.pointerId); [finger.x, finger.y] = spot(e); finger.sx = finger.sy = 0; finger.on = true; seen = e.timeStamp;
   finger.boat = !!boat && Math.hypot(finger.x - boat.x, finger.y - boat.y) < 6;
+  endHint();
   if (openSheet()) sheet();   // touching the glass plays, it does not call the controls back
 };
 canvas.onpointermove = e => {
@@ -1087,13 +1221,27 @@ canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => { A = B = B2 = C = C2 = S = null; initGL(); targets(); });
 
 label(); wake();
-if (phone) say('Tap Tilt to use the motion sensors, or drag to stir.');
+// First visit: show that the liquid and the toys can be touched. Goes on the first touch, or by itself.
+let hinting = false, hintTimer;
+const tiltTip = () => { if (phone && mode !== 'tilt') say('Tap Tilt to use the motion sensors.', 6000); };
+function endHint() {
+  if (!hinting) return;
+  hinting = false; clearTimeout(hintTimer); store.set('hinted', 1);
+  $('hint').classList.add('gone'); setTimeout(() => { $('hint').hidden = true; }, 400);
+  setTimeout(tiltTip, 1500);
+}
+function startHint() {
+  if (store.get('hinted', 0)) return tiltTip();
+  $('hint').querySelector('p').innerHTML = ['Drag to stir the liquid.', boat && 'Grab the boat.', fish.length && 'Chase the fish.'].filter(Boolean).map(t => `<span>${t}</span>`).join(' ');
+  $('ring').hidden = !boat; $('hint').hidden = false; hinting = true; hintTimer = setTimeout(endHint, 12000);
+}
 if (!gl) say('This browser cannot draw the liquid because WebGL 2 is off.');
 else {
   initGL(); fit();
-  const saved = SHOAL.map((_, i) => i).filter(i => store.get('mix', 31) & 1 << i);
-  fillTank(); setMix(saved.length ? saved : mix); setShoal(store.get('swim', 0) ? clamp(store.get('shoal', 6), 1, 12) : 0);
-  style = clamp(store.get('style', 0) | 0, 0, FLEET.length - 1); fillTray(); setBoat(store.get('boat', 0) ? style : -1);
+  const saved = SHOAL.map((_, i) => i).filter(i => store.get('mix', 8) & 1 << i);
+  fillTank(); setMix(saved.length ? saved : mix); setShoal(store.get('swim', 1) ? clamp(store.get('shoal', 1), 1, 12) : 0);
+  style = clamp(store.get('style', 2) | 0, 0, FLEET.length - 1); fillTray(); setBoat(store.get('boat', 1) ? style : -1);
+  startHint();
   requestAnimationFrame(frame);
 }
 }
