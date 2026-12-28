@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blue liquid desk toy</title>
-<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship, tug, rubber ducky, pirate ship or speedboat) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
+<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship, tug, rubber ducky, pirate ship or speedboat) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. A red plane tows a banner with a greeting for the time of day, and a wave rolls from end to end as the tank rocks. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);color-scheme:light dark;--bg:#a3dcfb;--ink:light-dark(#10204a,#eaf1ff);--panel:light-dark(#fffaf5,#141b30);--blue:light-dark(#0b4fe0,#58b4ff);--on:light-dark(#fff,#06122c)}
@@ -94,7 +94,9 @@ summary::before{content:"+";width:18px;font-weight:700}details[open] summary::be
     <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="0"><output for="thick"></output></label>
     <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="100"><output for="froth"></output></label>
     <label for="pace">Rocking<input id="pace" type="range" min="20" max="200" step="5" value="100"><output for="pace"></output></label>
-    <div id="more"><button id="rock" aria-pressed="true">Stop rocking</button><button id="reset">Reset</button><claude-share></claude-share></div>
+    <label for="fine">Quality<input id="fine" type="range" min="50" max="250" step="25" value="100"><output for="fine"></output></label>
+    <label for="zoom" id="zoomrow" hidden>Camera<input id="zoom" type="range" min="0" max="100" value="0"><output for="zoom"></output></label>
+    <div id="more"><button id="lens" hidden>Switch lens</button><button id="rock" aria-pressed="true">Stop rocking</button><button id="reset">Reset</button><claude-share></claude-share></div>
     <details id="sense"><summary>Sensor details</summary><p id="diag"></p></details>
   </section>
   <section id="tray" aria-label="Choose a boat" hidden>
@@ -121,26 +123,30 @@ const $ = id => document.getElementById(id);
 const canvas = $('c');
 
 /* ---------- Fluid: a FLIP solver, one unit = one grid cell, y points up ---------- */
-const CELLS = 5600;        // interior cells, whatever the screen shape
+const CELLS = 5600;        // size of the tank in world units, whatever the screen shape
+const FINEST = 2.5;        // most cells per world unit the quality slider can ask for
+let quality = 1, R = 1;    // R: grid cells per world unit, along one side
 const PPC = 3.3;           // particles per full cell
 const G = 620;             // 1 g in cells/s^2, slower than life for a desk toy feel
 const WARM = .95, OVER = 1.7, EDGE = 1 / .875;
 const VMAX = 420, MIND = 0.5;
 const PACK = 1.07;          // resting liquid packs a little tighter than its rest density
-const MAXP = Math.ceil(CELLS * PPC * 0.84);
+const MAXP = Math.ceil(CELLS * FINEST * PPC * 0.84);
 const px = new Float32Array(MAXP), py = new Float32Array(MAXP);
 const vx = new Float32Array(MAXP), vy = new Float32Array(MAXP);
 const foam = new Float32Array(MAXP), ox = new Float32Array(MAXP), oy = new Float32Array(MAXP);
-let count = 0, W = 0, H = 0, nx = 0, ny = 0;
+let count = 0, W = 0, H = 0, gW = 0, gH = 0, nx = 0, ny = 0;
 let u, v, u0, v0, wu, wv, solid, type, dens, pres, fluid;
 let hn, hnx, hny, hStart, hIds = new Int32Array(MAXP);
 let flip = 0.95, iters = 20;
 const clamp = (a, lo, hi) => a < lo ? lo : a > hi ? hi : a;
 
 function shape(w, h) {            // build the grid for this viewport shape
-  W = Math.max(24, Math.round(Math.sqrt(CELLS * w / h)));
-  H = Math.round(CELLS / W);
-  nx = W + 2; ny = H + 2;
+  R = Math.sqrt(quality);
+  gW = Math.max(24, Math.round(Math.sqrt(CELLS * quality * w / h)));
+  gH = Math.round(CELLS * quality / gW);
+  W = gW / R; H = gH / R;
+  nx = gW + 2; ny = gH + 2;
   const n = nx * ny;
   [u, v, u0, v0, wu, wv, dens, pres] = Array.from({length: 8}, () => new Float32Array(n));
   solid = new Uint8Array(n); type = new Uint8Array(n); fluid = new Int32Array(n);
@@ -149,13 +155,13 @@ function shape(w, h) {            // build the grid for this viewport shape
   hnx = Math.ceil(nx / MIND) + 1; hny = Math.ceil(ny / MIND) + 1; hn = hnx * hny;
   hStart = new Int32Array(hn + 1);
 }
-const target = f => Math.min(MAXP, Math.round(W * H * PPC * (f * PACK + .004)));
+const target = f => Math.min(MAXP, Math.round(gW * gH * PPC * (f * PACK + .004)));
 
 function seed(f) {                // settled pool at the bottom
   count = target(f);
   for (let k = 0; k < count; k++) {
-    px[k] = 1 + Math.random() * W;
-    py[k] = 1 + Math.random() * H * f;
+    px[k] = 1 + Math.random() * gW;
+    py[k] = 1 + Math.random() * gH * f;
     vx[k] = vy[k] = foam[k] = 0;
   }
 }
@@ -167,17 +173,17 @@ function setFill(f, gx, gy) {     // pour in from above, or drain at random
   }
   while (count < t) {
     const a = (Math.random() - .5) * .3, b = .42 + Math.random() * .06;
-    px[count] = 1 + W * clamp(.5 - gx / m * b + gy / m * a, .01, .99);
-    py[count] = 1 + H * clamp(.5 - gy / m * b - gx / m * a, .01, .99);
+    px[count] = 1 + gW * clamp(.5 - gx / m * b + gy / m * a, .01, .99);
+    py[count] = 1 + gH * clamp(.5 - gy / m * b - gx / m * a, .01, .99);
     vx[count] = gx * .1; vy[count] = gy * .1; foam[count] = 0; count++;
   }
 }
 function reshape(w, h, quarter) { // the liquid stays put on the glass when the page rotates
-  const oW = W, oH = H, c = [1, 0, -1, 0][quarter], s = [0, 1, 0, -1][quarter];
+  const oW = W, oH = H, ogW = gW, ogH = gH, oR = R, c = [1, 0, -1, 0][quarter], s = [0, 1, 0, -1][quarter];
   shape(w, h);
   for (let k = 0; k < count; k++) {
-    const a = (px[k] - 1) / oW - .5, b = (py[k] - 1) / oH - .5, p = vx[k], q = vy[k];
-    px[k] = 1 + W * (.5 + a * c - b * s); py[k] = 1 + H * (.5 + a * s + b * c);
+    const a = (px[k] - 1) / ogW - .5, b = (py[k] - 1) / ogH - .5, p = vx[k] * R / oR, q = vy[k] * R / oR;
+    px[k] = 1 + gW * (.5 + a * c - b * s); py[k] = 1 + gH * (.5 + a * s + b * c);
     vx[k] = p * c - q * s; vy[k] = p * s + q * c;
   }
   for (const o of [...bubbles, ...fish, ...(boat ? [boat] : [])]) {
@@ -186,6 +192,17 @@ function reshape(w, h, quarter) { // the liquid stays put on the glass when the 
     o.vx = p * c - q * s; o.vy = p * s + q * c;
   }
   roll += quarter * Math.PI / 2; if (boat) boat.a += quarter * Math.PI / 2;
+}
+
+function refine(w, h) {           // new quality: same liquid, more or fewer particles
+  const before = R; reshape(w, h, 0);
+  const t = Math.min(MAXP, Math.round(count * (R / before) ** 2)), had = count;
+  while (count > t) { const k = Math.random() * count | 0; count--; for (const f of [px, py, vx, vy, foam]) f[k] = f[count]; }
+  while (count < t) {
+    const k = Math.random() * had | 0;
+    px[count] = clamp(px[k] + (Math.random() - .5) * R / before, 1.02, gW + .98); py[count] = clamp(py[k] + (Math.random() - .5) * R / before, 1.02, gH + .98);
+    vx[count] = vx[k]; vy[count] = vy[k]; foam[count] = foam[k]; count++;
+  }
 }
 
 function separate() {
@@ -211,7 +228,7 @@ function separate() {
   }
 }
 function walls() {
-  const a = 1.02, r = W + .98, t = H + .98;
+  const a = 1.02, r = gW + .98, t = gH + .98;
   for (let k = 0; k < count; k++) {
     if (px[k] < a) { px[k] = a; vx[k] = 0; } else if (px[k] > r) { px[k] = r; vx[k] = 0; }
     if (py[k] < a) { py[k] = a; vy[k] = 0; } else if (py[k] > t) { py[k] = t; vy[k] = 0; }
@@ -239,10 +256,10 @@ function fromGrid(f, f0, w, q, ox, oy, keep) {
   }
 }
 function step(dt, gx, gy) {
-  const drag = 1 - (.35 + 1.7 * calm) * dt;
+  const top = VMAX * R, drag = 1 - (.35 * Math.sqrt(soft) + 1.7 * calm) * dt;
   for (let k = 0; k < count; k++) {
-    vx[k] = clamp((vx[k] + gx * dt) * drag, -VMAX, VMAX);
-    vy[k] = clamp((vy[k] + gy * dt) * drag, -VMAX, VMAX);
+    vx[k] = clamp((vx[k] + gx * dt) * drag, -top, top);
+    vy[k] = clamp((vy[k] + gy * dt) * drag, -top, top);
     ox[k] = vx[k]; oy[k] = vy[k];
     px[k] += vx[k] * dt; py[k] += vy[k] * dt;
   }
@@ -258,8 +275,8 @@ function step(dt, gx, gy) {
   }
   fluid.subarray(0, nf).sort();
   // cells along the glass only see part of the liquid around them: correct for it, or it packs in there and squirts
-  for (let j = 1; j <= H; j++) { dens[ny + j] *= EDGE; dens[W * ny + j] *= EDGE; }
-  for (let i = 1; i <= W; i++) { dens[i * ny + 1] *= EDGE; dens[i * ny + H] *= EDGE; }
+  for (let j = 1; j <= gH; j++) { dens[ny + j] *= EDGE; dens[gW * ny + j] *= EDGE; }
+  for (let i = 1; i <= gW; i++) { dens[i * ny + 1] *= EDGE; dens[i * ny + gH] *= EDGE; }
   toGrid(u, wu, vx, 0, .5); toGrid(v, wv, vy, .5, 0);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const c = i * ny + j;
@@ -279,7 +296,7 @@ function step(dt, gx, gy) {
     const c = fluid[it & 1 ? nf - 1 - n : n], l = 1 - solid[c - ny], r = 1 - solid[c + ny], b = 1 - solid[c - 1], t = 1 - solid[c + 1];
     let div = u[c + ny] - u[c] + v[c + 1] - v[c];
     const over = dens[c] - PPC;
-    if (over > 0) div -= over * 1.2;
+    if (over > 0) div -= over * 1.2 * R;
     let p = -div / (l + r + b + t) * OVER;
     if (pres[c] + p < 0) p = -pres[c];            // liquid pushes, it never sucks
     pres[c] += p;
@@ -301,17 +318,17 @@ const airNear = c => {
   return false;
 };
 function aerate(dt, g) {
-  const fade = Math.exp(-dt / .9), lim = 2.2 * Math.max(g, G * .6) * dt;
+  const fade = Math.exp(-dt / .9), lim = 2.2 * Math.max(g, G * R * .6) * dt;
   for (let k = 0; k < count; k++) {
     foam[k] *= fade;
     const hit = Math.hypot(vx[k] - ox[k], vy[k] - oy[k]) - lim;
-    if (hit <= 0 || ox[k] * ox[k] + oy[k] * oy[k] < 3600) continue;
+    if (hit <= 0 || ox[k] * ox[k] + oy[k] * oy[k] < 3600 * R * R) continue;
     if (!airNear((px[k] | 0) * ny + (py[k] | 0))) continue;
-    const e = Math.min(1, hit / 60) * froth;
+    const e = Math.min(1, hit / (60 * R)) * froth;
     foam[k] = Math.min(1, foam[k] + e * .9);
-    if (bubbles.length < MAXB && Math.random() < e * .5) {
+    if (bubbles.length < MAXB && Math.random() < e * .5 / (R * R)) {
       const z = Math.random();
-      bubbles.push({x: px[k], y: py[k], vx: ox[k] * .7, vy: oy[k] * .7, r: .2 + .75 * z * z * z + .12 * z, life: .8 + Math.random() * 2.6, age: 0, top: 0});
+      bubbles.push({x: (px[k] - 1) / R + 1, y: (py[k] - 1) / R + 1, vx: ox[k] * .7 / R, vy: oy[k] * .7 / R, r: .2 + .75 * z * z * z + .12 * z, life: .8 + Math.random() * 2.6, age: 0, top: 0});
     }
   }
 }
@@ -319,6 +336,9 @@ const sample = (f, x, y) => {
   const i = clamp(x | 0, 0, nx - 2), j = clamp(y | 0, 0, ny - 2), a = clamp(x - i, 0, 1), b = clamp(y - j, 0, 1), c = i * ny + j;
   return (f[c] * (1 - a) + f[c + ny] * a) * (1 - b) + (f[c + 1] * (1 - a) + f[c + ny + 1] * a) * b;
 };
+// What the toys feel at a point, in world units: how full it is, and which way the liquid runs.
+const full = (x, y) => sample(dens, (x - 1) * R + .5, (y - 1) * R + .5) / PPC;
+const flowX = (x, y) => sample(u, (x - 1) * R + 1, (y - 1) * R + .5) / R, flowY = (x, y) => sample(v, (x - 1) * R + .5, (y - 1) * R + 1) / R;
 function moveBubbles(dt, gx, gy) {
   const m = Math.hypot(gx, gy), ux = m ? -gx / m : 0, uy = m ? -gy / m : 0, pull = Math.sqrt(m / G);
   for (let i = 0; i < bubbles.length; i++) for (let j = i + 1; j < bubbles.length; j++) { // froth packs, it does not overlap
@@ -330,9 +350,9 @@ function moveBubbles(dt, gx, gy) {
     a.x -= dx * s; a.y -= dy * s; b.x += dx * s; b.y += dy * s;
   }
   for (let k = bubbles.length; k--;) {
-    const o = bubbles[k], d = sample(dens, o.x - .5, o.y - .5) / PPC, inside = clamp((d - .35) / .5, 0, 1);
+    const o = bubbles[k], d = full(o.x, o.y), inside = clamp((d - .35) / .5, 0, 1);
     const rise = (inside - .45) * (18 + 42 * o.r) * pull;   // floats up, sits on the surface
-    const tx = sample(u, o.x, o.y - .5) + ux * rise, ty = sample(v, o.x - .5, o.y) + uy * rise, f = d > .15 ? 1 - Math.exp(-dt * 14) : 0;
+    const tx = flowX(o.x, o.y) + ux * rise, ty = flowY(o.x, o.y) + uy * rise, f = d > .15 ? 1 - Math.exp(-dt * 14) : 0;
     o.vx += (tx - o.vx) * f + (d > .15 ? 0 : gx * dt); o.vy += (ty - o.vy) * f + (d > .15 ? 0 : gy * dt);
     o.x = clamp(o.x + o.vx * dt, 1 + o.r * .8, W + 1 - o.r * .8); o.y = clamp(o.y + o.vy * dt, 1 + o.r * .8, H + 1 - o.r * .8);
     o.age += dt; o.life -= dt * (d < .15 ? 14 : d < .85 ? 1 : .35);
@@ -340,10 +360,10 @@ function moveBubbles(dt, gx, gy) {
   }
 }
 function stir(x, y, sx, sy) {     // a finger drags the liquid along
-  const R = 7;
+  const reach = 7 * R; x = (x - 1) * R + 1; y = (y - 1) * R + 1; sx *= R; sy *= R;
   for (let k = 0; k < count; k++) {
     const dx = px[k] - x, dy = py[k] - y, d = dx * dx + dy * dy;
-    if (d < R * R) { const w = .5 * (1 - d / (R * R)); vx[k] += (sx - vx[k]) * w; vy[k] += (sy - vy[k]) * w; }
+    if (d < reach * reach) { const w = .5 * (1 - d / (reach * reach)); vx[k] += (sx - vx[k]) * w; vy[k] += (sy - vy[k]) * w; }
   }
 }
 
@@ -375,7 +395,7 @@ let mix = [3];                 // which varieties are in the tank
 function sortFish() { fish.forEach((f, i) => { f.kind = mix[i % mix.length]; f.len = f.base * SHOAL[f.kind].size; }); }
 let boat = null, fish = [], roll = 0;        // roll: which way is up, smoothed, 0 = screen up
 const unwind = a => Math.atan2(Math.sin(a), Math.cos(a));
-const wet = (x, y) => x < 1 || y < 1 || x > W + 1 || y > H + 1 ? 0 : clamp(sample(dens, x - .5, y - .5) / PPC, 0, 1);
+const wet = (x, y) => x < 1 || y < 1 || x > W + 1 || y > H + 1 ? 0 : clamp(full(x, y), 0, 1);
 function launch() {
   const ux = -Math.sin(roll), uy = Math.cos(roll);
   boat = {x: 1 + W * (.5 + ux * .3), y: 1 + H * (.5 + uy * .3), a: roll + .12, vx: 0, vy: 0, w: 0};
@@ -392,15 +412,18 @@ function sail(dt, gx, gy) {
       if (!d) continue;
       sub += d / hull.length;
       const k = d * 6 / hull.length, b = d * lift / hull.length;
-      const px_ = k * (sample(u, x, y - .5) - (o.vx - o.w * ry)) - gx * b, py_ = k * (sample(v, x - .5, y) - (o.vy + o.w * rx)) - gy * b;
+      const px_ = k * (flowX(x, y) - (o.vx - o.w * ry)) - gx * b, py_ = k * (flowY(x, y) - (o.vy + o.w * rx)) - gy * b;
       fx += px_; fy += py_; tq += rx * py_ - ry * px_;
     }
     const m = Math.hypot(gx, gy);
-    if (m > G * .15) {
+    if (m > G * .02) {
       // A capsized boat stays over until it gets a hand: a press on it, or a real tilt of the phone.
       const lean = unwind(Math.atan2(gx, -gy) - o.a), over = Math.abs(lean) > 1.3;
+      o.over = over ? (o.over || 0) + h : 0;
+      if (mode !== 'tilt' && o.over > 3) o.help = 4;       // left alone to rock, it sorts itself out after a while
       if (over && o.help > 0) tq = tq * .08 + Math.sign(lean) * 4200 * Math.max(sub, .5) * SCALE * SCALE;
-      else if (!over) tq += Math.sin(lean) * 1500 * sub * SCALE * SCALE;          // weighted keel
+      else if (!over && mode === 'tilt') tq += Math.sin(lean) * 1500 * sub * SCALE * SCALE;
+      else if (!over) tq = tq * .4 + BI * (lean * 60 - o.w * 7);          // rocking by itself: steady enough to ride the wave
       const ax = -gy / m, ay = gx / m, off = ((W / 2 + 1 - o.x) * ax + (H / 2 + 1 - o.y) * ay) * 1.1 * sub;
       fx += ax * off; fy += ay * off;                                                            // drifts back off the glass
     }
@@ -426,9 +449,9 @@ function sail(dt, gx, gy) {
     bubbles.push({x: o.x + lx * c - ly * s, y: o.y + lx * s + ly * c, vx: o.vx * .4, vy: o.vy * .4, r: .45 + Math.random() * .65, life: 1.8 + Math.random(), age: 0, top: 0});
   }
   for (let k = 0; k < count; k++) {           // the hull shoves the liquid it meets
-    const dx = px[k] - o.x, dy = py[k] - o.y; if (dx * dx + dy * dy > 64) continue;
+    const dx = (px[k] - 1) / R + 1 - o.x, dy = (py[k] - 1) / R + 1 - o.y; if (dx * dx + dy * dy > 64) continue;
     const lx = dx * c + dy * s, ly = -dx * s + dy * c; if (ly < low - .3 || ly > deck + .2 || Math.abs(lx) > len + .5) continue;
-    vx[k] += (o.vx - o.w * dy - vx[k]) * .16; vy[k] += (o.vy + o.w * dx - vy[k]) * .16;
+    vx[k] += ((o.vx - o.w * dy) * R - vx[k]) * .16; vy[k] += ((o.vy + o.w * dx) * R - vy[k]) * .16;
   }
 }
 function stock(n) {                           // add or remove fish
@@ -464,7 +487,7 @@ function swim(dt) {
     const go = (9 + 70 * f.dart) * f.dir, rise = up * (6 + 14 * f.dart);
     if (here > .35) {
       const k = 1 - Math.exp(-dt * 3.5);
-      const tx = sample(u, f.x, f.y - .5) * .75 + rx * go + ux * rise + ax, ty = sample(v, f.x - .5, f.y) * .75 + ry * go + uy * rise + ay;
+      const tx = flowX(f.x, f.y) * .75 + rx * go + ux * rise + ax, ty = flowY(f.x, f.y) * .75 + ry * go + uy * rise + ay;
       f.vx += (tx - f.vx) * k; f.vy += (ty - f.vy) * k;
       f.beat += dt * (6 + 22 * f.dart);
       if (Math.random() < dt * (.12 + 5 * f.dart) && bubbles.length < MAXB) bubbles.push({x: f.x + rx * f.dir * L, y: f.y + ry * f.dir * L, vx: 0, vy: 0, r: .2 + Math.random() * .3, life: 2.5, age: 0, top: 0});
@@ -476,6 +499,22 @@ function swim(dt) {
     f.face += (f.dir - f.face) * Math.min(1, dt * 7);
     f.pitch += ((here > .35 ? clamp(up * .45, -.45, .4) : Math.sin(f.beat) * .6) - f.pitch) * Math.min(1, dt * 4);
   }
+}
+
+/* ---------- The plane and its banner ---------- */
+const air = {on: false, wait: 3, x: 0, y: 0, t: 0, turn: 0, size: 10, cloth: 0};
+function greeting(n, d = new Date()) {
+  const h = d.getHours(), hello = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Good night';
+  return [hello, 'Happy ' + d.toLocaleDateString('en', {weekday: 'long'}), hello, 'It is ' + d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})][n % 4];
+}
+function fly(dt) {
+  if (!air.on) {
+    if ((air.wait -= dt) > 0) return;
+    air.size = Math.min(W, H) * .125; air.cloth = sew(greeting(air.turn++)); air.x = -air.size; air.on = true;
+  }
+  air.t += dt; air.x += Math.min(W, H) * .15 * dt;
+  air.y = 1 + H * clamp(level + .24, .77, .9) + Math.sin(air.t * 1.1) * air.size * .16;
+  if (air.x - air.size * (1.5 + air.cloth) > W + 1) { air.on = false; air.wait = 75 + Math.random() * 45; }
 }
 
 /* ---------- Drawing: splat particles, blur, then shade ---------- */
@@ -651,6 +690,19 @@ function paint() {
     t.getContext('2d').drawImage(c, X, Y, TILE, TILE, 4, 4, 160, 160); b.pic = t.toDataURL();
   });
 
+  // the plane, facing right
+  x.save(); x.translate(TILE / 2, 2 * TILE + TILE / 2); x.scale(U, -U);
+  part('#d92a20', P(p => { p.moveTo(-6.9, .6); p.lineTo(-8, 4.2); p.quadraticCurveTo(-8, 4.8, -7.3, 4.7); p.quadraticCurveTo(-5.6, 4.3, -4.2, 1.2); p.closePath(); }), 1);
+  man(.1, -.6, '#2563d9', '#8a5a2b');
+  part('#3d4450', box(1.5, -3.2, .5, 1.8, .2), .5); part('#3d4450', ball(1.8, -3.5, 1), .7); part('#d7dde6', ball(1.8, -3.5, .38), .3);
+  const plane = P(p => { p.moveTo(5.6, 2); p.bezierCurveTo(6.4, 1.4, 6.4, -1.2, 5.5, -1.8); p.bezierCurveTo(2, -2.7, -2, -2, -7.6, .4); p.quadraticCurveTo(-8.2, 1, -7.4, 1.6); p.bezierCurveTo(-4, 1.7, -2.4, 1.6, -1.3, 1.7); p.lineTo(1.6, 1.7); p.quadraticCurveTo(3.8, 2.6, 5.6, 2); });
+  part('#f0382c', plane, 1.7); inside(plane, () => { rib(cut(-8, .2, 7, .2), .26); flat('#ffffff', box(-3.9, -3, .8, 6, 0)); });
+  part('#ffc91f', P(p => { p.moveTo(4.6, 2.2); p.quadraticCurveTo(6.6, 2, 6.7, .1); p.quadraticCurveTo(6.6, -1.8, 4.6, -2); p.closePath(); }), 1);
+  part('#d92a20', P(p => p.ellipse(.6, -.9, 3.1, .85, .06, 0, 7)), .9); part('#d92a20', P(p => p.ellipse(-6.7, 1.2, 1.5, .42, 0, 0, 7)), .6);
+  part('#3d4450', ball(6.9, .1, .55), .5); shine(3.1, 1.25, 1.5, .34, .12);
+  x.restore();
+  x.save(); x.translate(1920, 2 * TILE + 128); unit = 100; x.scale(100, 100); part('#59606e', box(-.09, -1.1, .18, 2.2, .09), .6); x.restore(); unit = U;    // propeller blade
+
   // fish, facing right: a single moulding in one colour, two halves glued along a seam, and a printed eye
   unit = 100;
   const shapes = [
@@ -682,15 +734,41 @@ function paint() {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 }
+// Paint the banner cloth for this trip. Returns its length, in plane half-lengths.
+let cloth, clothTex;
+function sew(text) {
+  cloth ||= Object.assign(document.createElement('canvas'), {width: 1024, height: 128});
+  const x = cloth.getContext('2d'); x.clearRect(0, 0, 1024, 128);
+  x.font = '800 62px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif';
+  const tw = Math.min(790, x.measureText(text).width), R = 1024 - 90, L = R - tw - 96;
+  x.strokeStyle = '#4a5570'; x.lineWidth = 4; x.beginPath(); x.moveTo(R, 20); x.lineTo(1022, 64); x.lineTo(R, 108); x.stroke();
+  const flag = new Path2D(); flag.moveTo(R, 14); flag.lineTo(L, 14); flag.lineTo(L + 30, 64); flag.lineTo(L, 114); flag.lineTo(R, 114); flag.closePath();
+  x.fillStyle = '#fffaf0'; x.fill(flag); x.save(); x.clip(flag); x.fillStyle = '#f0382c'; x.fillRect(0, 14, 1024, 11); x.fillRect(0, 103, 1024, 11); x.fillStyle = '#5b86b833'; x.fillRect(0, 84, 1024, 19); x.restore();
+  x.fillStyle = '#16306e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, (L + 30 + R) / 2, 66, 790);
+  clothTex ||= gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, clothTex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloth); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  air.from = (L - 6) / 1024;
+  return (1 - air.from) * 1024 / 128 * CLOTH * 2;
+}
+const CLOTH = .36;                            // banner half-height against the plane's half-length
 function drawToys() {
   const {p, at} = progs.toy; gl.useProgram(p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art);
   bind(S); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1i(at.t, 0); gl.uniform2f(at.size, W, H);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const put = (x, y, a, hw, hh, lift, wag, beat, uvr) => {
+  const put = (x, y, a, hw, hh, lift, wag, beat, uvr, flap = 0) => {
     gl.uniform4f(at.at, x, y, Math.cos(a), Math.sin(a)); gl.uniform3f(at.half_, hw, hh, lift); gl.uniform2f(at.wag, wag, beat); gl.uniform4f(at.uvr, ...uvr);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 26);
+    gl.uniform1f(at.flap, flap); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 50);
   };
+  if (air.on) {
+    const z = air.size, nose = Math.cos(air.t * 1.1) * .07, back = air.x - z * .9, len = air.cloth * z / 2;
+    gl.bindTexture(gl.TEXTURE_2D, clothTex);
+    put(back - len, air.y + z * .1, 0, len, z * CLOTH, 0, 0, air.t * 5, [air.from, 0, 1 - air.from, 1], 1);
+    gl.bindTexture(gl.TEXTURE_2D, art);
+    put(air.x, air.y, nose, z, z, 0, 0, 0, [0, 2 / 3, .25, 1 / 3]);
+    for (const o of [0, 1.6]) put(air.x + z * .84 * Math.cos(nose), air.y + z * .84 * Math.sin(nose), nose, z * .42, z * .42 * Math.cos(air.t * 31 + o), 0, 0, 0, [.875, 2 / 3, .125, 1 / 6]);
+  }
   for (const f of fish) {
     const side = Math.abs(f.face) < .35 ? .35 * (Math.sign(f.face) || 1) : f.face, k = f.len * 1.28;
     put(f.x, f.y, roll + f.pitch * Math.sign(side), k * side, k, 0, 1, f.beat, [.25 + f.kind * .125, 2 / 3, .125, 1 / 6]);
@@ -724,7 +802,7 @@ function initGL() {
   progs = {
     splat: program('in vec4 p;uniform vec2 size;uniform float ps;out vec2 s;void main(){s=p.zw;gl_Position=vec4((p.xy-1.)/size*2.-1.,0,1);gl_PointSize=ps;}',
       'in vec2 s;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float w=exp(-r*4.5)*.135;o=vec4(w,w*s,1);}'),
-    toy: program('uniform vec4 at,uvr;uniform vec3 half_;uniform vec2 size,wag;out vec2 uv;void main(){float c=float(gl_VertexID/2)/12.,w=float(gl_VertexID&1);vec2 l=vec2(c*2.-1.,w*2.-1.);float tl=(1.-c)*(1.-c)*wag.x;uv=vec2(uvr.x+uvr.z*c,uvr.y+uvr.w*(1.-w));l.y+=sin(wag.y-c*2.4)*.07*wag.x*(1.2-c);l.x+=tl*(.17+.17*sin(wag.y));l*=half_.xy;l.y+=half_.z;vec2 q=at.xy+vec2(l.x*at.z-l.y*at.w,l.x*at.w+l.y*at.z);gl_Position=vec4((q-1.)/size*2.-1.,0,1);}',
+    toy: program('uniform vec4 at,uvr;uniform vec3 half_;uniform vec2 size,wag;uniform float flap;out vec2 uv;void main(){float c=float(gl_VertexID/2)/24.,w=float(gl_VertexID&1);vec2 l=vec2(c*2.-1.,w*2.-1.);float tl=(1.-c)*(1.-c)*wag.x;uv=vec2(uvr.x+uvr.z*c,uvr.y+uvr.w*(1.-w));l.y+=sin(wag.y-c*2.4)*.07*wag.x*(1.2-c)+flap*sin(wag.y+c*11.)*.22*(1.05-c);l.x+=tl*(.17+.17*sin(wag.y));l*=half_.xy;l.y+=half_.z;vec2 q=at.xy+vec2(l.x*at.z-l.y*at.w,l.x*at.w+l.y*at.z);gl_Position=vec4((q-1.)/size*2.-1.,0,1);}',
       'in vec2 uv;out vec4 o;uniform sampler2D t;void main(){o=texture(t,uv);}'),
     bubble: program('in vec4 p;uniform vec2 size,px;out float a;out float r;void main(){a=p.w;gl_Position=vec4((p.xy-1.)/size*2.-1.,0,1);r=max(p.z*px.y/size.y,1.2);gl_PointSize=r*2.+2.;}',
       `in float a;in float r;out vec4 o;uniform vec2 L;uniform float tint;vec3 dye(vec3 c){  float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),d=M-m;if(d<1e-5||abs(tint)<1e-4)return c;  float h=M==c.r?(c.g-c.b)/d:M==c.g?2.+(c.b-c.r)/d:4.+(c.r-c.g)/d;  vec3 r=m+d*clamp(abs(mod(h+tint*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.),w=vec3(.3,.59,.11);return r*mix(1.,clamp(dot(c,w)/dot(r,w),.4,1.3),.45);}void main(){
@@ -822,27 +900,27 @@ function tex(w, h, bytes) {
 function targets() {
   paintBeach(canvas.width, canvas.height);
   for (const x of [A, B, B2, C, C2, S]) if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }
-  A = tex(W * RES, H * RES);
-  B = tex(W * 2, H * 2); B2 = tex(W * 2, H * 2); C = tex(W, H); S = tex(canvas.width, canvas.height, true); C2 = tex(W, H);
+  A = tex(gW * RES, gH * RES);
+  B = tex(gW * 2, gH * 2); B2 = tex(gW * 2, gH * 2); C = tex(gW, gH); S = tex(canvas.width, canvas.height, true); C2 = tex(gW, gH);
 }
 const bind = (o, w = o.w, h = o.h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.viewport(0, 0, w, h); };
 function blur(src, tmp, out, cells) {
-  const {p, at} = progs.blur; gl.useProgram(p); gl.uniform1i(at.t, 0); gl.uniform2f(at.inset, 1 / W, 1 / H);
-  bind(tmp); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(at.d, cells / W, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  bind(out); gl.bindTexture(gl.TEXTURE_2D, tmp.t); gl.uniform2f(at.d, 0, cells / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const {p, at} = progs.blur; gl.useProgram(p); gl.uniform1i(at.t, 0); gl.uniform2f(at.inset, 1 / gW, 1 / gH);
+  bind(tmp); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(at.d, cells / gW, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  bind(out); gl.bindTexture(gl.TEXTURE_2D, tmp.t); gl.uniform2f(at.d, 0, cells / gH); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 function draw(gx, gy, time) {
-  for (let k = 0, q = 0; k < count; k++) { pts[q++] = px[k]; pts[q++] = py[k]; pts[q++] = Math.min(1, Math.hypot(vx[k], vy[k]) / 260); pts[q++] = foam[k]; }
+  for (let k = 0, q = 0; k < count; k++) { pts[q++] = px[k]; pts[q++] = py[k]; pts[q++] = Math.min(1, Math.hypot(vx[k], vy[k]) / (260 * R)); pts[q++] = foam[k]; }
   gl.activeTexture(gl.TEXTURE0);
   bind(A); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(progs.splat.p);
-  gl.uniform2f(progs.splat.at.size, W, H); gl.uniform1f(progs.splat.at.ps, RES * 3.6);
+  gl.uniform2f(progs.splat.at.size, gW, gH); gl.uniform1f(progs.splat.at.ps, RES * 3.6);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, pts.subarray(0, count * 4), gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, count); gl.disable(gl.BLEND);
   gl.disableVertexAttribArray(0);
-  const toys = boat || fish.length; if (toys) drawToys();
-  blur(A, B2, B, .9); blur(B, C2, C, 5);
+  const toys = boat || fish.length || air.on; if (toys) drawToys();
+  blur(A, B2, B, .9); blur(B, C2, C, 5 * R);
   const {p, at} = progs.shade; gl.useProgram(p);
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, vidTex);
   let cam = 0;
@@ -854,7 +932,7 @@ function draw(gx, gy, time) {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     }
     cam = 1;
-    const va = video.videoWidth / video.videoHeight, ca = vw / vh, f = va > ca ? [ca / va, 1] : [1, va / ca];
+    const va = video.videoWidth / video.videoHeight, ca = vw / vh, f = (va > ca ? [ca / va, 1] : [1, va / ca]).map(q => q / digital);
     gl.uniform2f(at.fitv, mirror ? -f[0] : f[0], f[1]);
   }
   gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, S.t); gl.uniform1i(at.toy, 4); gl.uniform1f(at.toys, toys ? 1 : 0);
@@ -863,7 +941,7 @@ function draw(gx, gy, time) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
   [A, B, C].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); });
   gl.uniform1i(at.a, 0); gl.uniform1i(at.b, 1); gl.uniform1i(at.c, 2);
-  gl.uniform2f(at.inset, 1.1 / W, 1.1 / H); gl.uniform2f(at.size, W, H); gl.uniform2f(at.px, canvas.width, canvas.height);
+  gl.uniform2f(at.inset, 1.1 / gW, 1.1 / gH); gl.uniform2f(at.size, W, H); gl.uniform2f(at.px, canvas.width, canvas.height);
   gl.uniform2f(at.g, gx / G, gy / G); gl.uniform1f(at.night, 0); gl.uniform1f(at.time, time % 3600); gl.uniform1f(at.tint, tint);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (bubbles.length) {
@@ -988,10 +1066,29 @@ permsReady.then(() => {
 /* ---------- Camera behind the glass. Frames go straight to the screen and nowhere else. ---------- */
 function stopCam() {
   if (stream) for (const t of stream.getTracks()) t.stop();
-  stream = null; video.srcObject = null; vidTime = -1;
+  stream = null; video.srcObject = null; vidTime = -1; $('zoomrow').hidden = $('lens').hidden = true;
   $('cam').setAttribute('aria-pressed', false);
 }
-async function startCam() {
+// Zoom: the camera's own where the browser offers it (that can go wider than 1x), otherwise a crop of the picture.
+let lenses = [], lensAt = 0, digital = 1, lensZoom = null;
+async function setZoom() {
+  const v = $('zoom').value / 100; store.set('zoom', $('zoom').value);
+  const track = stream && stream.getVideoTracks()[0]; if (!track) return;
+  let shown;
+  if (lensZoom) {
+    const top = Math.min(lensZoom.max, Math.max(lensZoom.min * 5, lensZoom.min + 1)), z = lensZoom.min * Math.pow(top / lensZoom.min, v);
+    digital = 1; shown = z / (lensZoom.min >= 50 ? 100 : 1);                  // some devices count in percent
+    try { await track.applyConstraints({advanced: [{zoom: z}]}); } catch { lensZoom = null; return setZoom(); }
+  } else shown = digital = Math.pow(4, v);
+  $('zoom').nextElementSibling.textContent = shown.toFixed(1) + 'x'; $('zoom').style.setProperty('--at', `calc(13px + (100% - 26px) * ${v})`);
+}
+async function openCam(id) {
+  // the full 4:3 picture: 16:9 video is cut from it, which looks zoomed in
+  const want = {...(id ? {deviceId: {exact: id}} : {facingMode: {ideal: 'environment'}}), width: {ideal: 1600}, height: {ideal: 1200}, aspectRatio: {ideal: 4 / 3}};
+  try { return await navigator.mediaDevices.getUserMedia({audio: false, video: {...want, zoom: true}}); }
+  catch (e) { if (e.name !== 'TypeError' && e.name !== 'OverconstrainedError') throw e; return navigator.mediaDevices.getUserMedia({audio: false, video: want}); }
+}
+async function startCam(id) {
   if (allow.camera === 'unavailable') return say(inApp('camera'));
   if (!navigator.mediaDevices?.getUserMedia) return say('This browser cannot use the camera here.');
   if (perms && allow.camera !== 'granted') {
@@ -1002,12 +1099,18 @@ async function startCam() {
     if (allow.camera === 'denied') return say("The camera is blocked for this page. Turn it on in the page's Permissions menu.");
   }
   try {
-    const got = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
+    const got = await openCam(id);
     stopCam(); stream = got;
     const t = got.getVideoTracks()[0], face = t.getSettings().facingMode;
     mirror = face ? face === 'user' : !phone;
     t.onended = () => { if (stream === got) stopCam(); };
     video.srcObject = got; await video.play().catch(() => { });
+    try { const z = t.getCapabilities().zoom; lensZoom = z && z.max > z.min ? z : null; } catch { lensZoom = null; }
+    $('zoomrow').hidden = false; setZoom();
+    try {
+      lenses = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !/front|user|facetime/i.test(d.label));
+      lensAt = Math.max(0, lenses.findIndex(d => d.deviceId === t.getSettings().deviceId)); $('lens').hidden = lenses.length < 2;
+    } catch { }
     $('cam').setAttribute('aria-pressed', true); session.set('cam', false);
     say('');
   } catch (e) {
@@ -1064,6 +1167,8 @@ function fillTank() {
 $('fish').onclick = () => { const open = $('tank').hidden; if (open && !fish.length) setShoal(clamp(store.get('shoal', 1), 1, 12)); sheet(open && 'tank'); };
 $('shoal').oninput = () => { setShoal(+$('shoal').value); wake(); };
 $('cam').onclick = () => stream ? stopCam() : startCam();
+$('zoom').oninput = () => { setZoom(); wake(); };
+$('lens').onclick = () => { const d = lenses[(lensAt + 1) % lenses.length], old = stream; if (old) for (const t of old.getTracks()) t.stop(); if (d) startCam(d.deviceId); wake(); };
 addEventListener('pagehide', stopCam);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stream) video.play().catch(() => { }); });
 
@@ -1094,17 +1199,26 @@ function fit() {
   if (count) reshape(w, h, quarter); else { shape(w, h); seed(level); }
   targets();
 }
-// Widest lean that keeps the whole floor of the tank covered. A wide tank runs dry at one end sooner,
-// and rocking near the liquid's own rhythm piles it up further, so both rein it in.
+// A desktop wave tank holds two liquids of nearly equal weight, so gravity hardly tugs on the line between them
+// and one long wave takes about as long to cross as the tank takes to tip. In a wide window, rocking by itself,
+// the pull is softened to match: the even motion then feeds a single wave that rolls from end to end.
+const BEAT = 1.04, TUNE = 1;
+const natural = () => { const k = Math.PI / W, d = clamp(level, .25, .75) * H; return Math.sqrt(G * k * Math.tanh(k * d)); };   // the liquid's own rhythm
+const waving = () => mode !== 'tilt' && vw > vh * 1.2 && sway > .05;
+let soft = 1;
 function rockLimit() {
-  const depth = clamp(level, .35, .5) * H, own = Math.sqrt(G * Math.PI / W * Math.tanh(Math.PI * depth / W)), w = 1.04 * pace / own;
-  return Math.min(.48, Math.atan(2 * depth / W) * KEEP * Math.max(.3, 1 - w * w));
+  const depth = clamp(level, .35, .5) * H;
+  if (waving()) return Math.atan(2 * depth / W) * WIDE;
+  const w = BEAT * pace / natural();                     // tall window: a plain gentle rock that never bares the floor
+  return Math.min(.38, Math.atan(2 * depth / W) * .64 * Math.max(.3, 1 - w * w));
 }
-const KEEP = .64;
+const WIDE = .065;
+let wanted = 1, settleAt = 0;     // quality changes wait until the slider rests
 function frame(now) {
   requestAnimationFrame(frame);
   if (gl.isContextLost()) return;
   const dt = Math.min((now - last) / 1000 || .016, .034); last = now;
+  if (settleAt && now > settleAt) { settleAt = 0; if (wanted !== quality && vw) { quality = wanted; refine(vw, vh); targets(); } }
   fit(); if (!vw) return;
 
   let x, y;
@@ -1115,27 +1229,31 @@ function frame(now) {
     nudge += (((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * .9 - nudge) * Math.min(1, dt * 6);
     clock += dt * pace; sway += ((playing ? 1 : 0) - sway) * Math.min(1, dt * 1.5);
     sweep += (rockLimit() - sweep) * Math.min(1, dt * 2);
-    const a = (Math.sin(clock * 1.04) * .75 + Math.sin(clock * .408) * .25) * sweep * sway + nudge;
+    const a = Math.sin(clock * BEAT) * sweep * sway + nudge;      // slow and even, like the motor in the real toy
     x = Math.sin(a); y = -Math.cos(a);
   }
   // Held steady? Then let the swell die down instead of ringing on, most of all in a wide tank.
   const move = Math.hypot(x - sx0, y - sy0), f = Math.min(1, dt * 5); sx0 += (x - sx0) * f; sy0 += (y - sy0) * f;
   still = move < .07 && !finger.on ? still + dt : 0;
   calm += ((still > .5 ? Math.min(1.8, vw / vh > 1 ? 1.8 : 1) : 0) - calm) * Math.min(1, dt * (still ? 1.5 : 10));
-  grav.x = x * G; grav.y = y * G;
-  setFill(level, grav.x, grav.y);
+  const roller = waving(), ease = roller ? Math.pow(BEAT * Math.max(pace, .5) / TUNE / natural(), 2) : 1;
+  soft += (Math.min(1, ease) - soft) * Math.min(1, dt * (mode === 'tilt' || finger.on ? 6 : 1.2));
+  if (roller) calm = 0;
+  grav.x = x * G * soft; grav.y = y * G * soft;
+  setFill(level, grav.x * R, grav.y * R);
   if (finger.on && !finger.boat) { stir(finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
 
-  const t0 = performance.now(), n = Math.max(1, Math.ceil(dt * 100));
-  for (let i = 0; i < n; i++) step(dt / n, grav.x, grav.y);
+  const t0 = performance.now(), n = Math.max(1, Math.ceil(dt * 100 * R));
+  for (let i = 0; i < n; i++) step(dt / n, grav.x * R, grav.y * R);
   moveBubbles(dt, grav.x, grav.y);
   if (Math.hypot(x, y) > .15) roll += unwind(Math.atan2(x, -y) - roll) * Math.min(1, dt * 4);
   if (boat) sail(dt, grav.x, grav.y);
+  if (rocks) fly(dt);
   swim(dt);
   cost += (performance.now() - t0 - cost) * .05;
-  if (cost > 11 && iters > 12) iters--; else if (cost < 7 && iters < 20) iters++;
+  if (cost > 11 && iters > 12) iters--; else if (cost < 7 && iters < clamp(20 * R, 16, 30)) iters++;
   if (hinting && boat) $('ring').style.transform = `translate(${(boat.x - 1) / W * vw}px,${(1 - (boat.y - 1) / H) * vh - 6}px)`;
-  draw(grav.x, grav.y, now / 1000);
+  draw(x * G, y * G, now / 1000);
 }
 
 /* ---------- Controls ---------- */
@@ -1151,7 +1269,7 @@ function readouts() {
   const h = +$('hue').value, c = `hsl(${h} 90% 50%)`;
   $('hue').style.setProperty('--c', c); $('hue').nextElementSibling.style.setProperty('--c', c);
   $('hue').setAttribute('aria-valuetext', HUES[Math.round(h / 30) % 12]);
-  for (const id of ['fill', 'thick', 'froth', 'pace', 'shoal']) {
+  for (const id of ['fill', 'thick', 'froth', 'pace', 'fine', 'shoal']) {
     const e = $(id), at = (e.value - e.min) / (e.max - e.min);
     e.style.setProperty('--at', `calc(13px + (100% - 26px) * ${at})`);
     e.nextElementSibling.textContent = id === 'shoal' ? (fish.length || 'none') : e.value + '%';
@@ -1164,6 +1282,7 @@ function apply() {
   const t = $('thick').value / 100;
   flip = 1 - .004 - .55 * Math.pow(t, 2.2);
   store.set('fill', $('fill').value); store.set('thick', $('thick').value);
+  if (wanted !== $('fine').value / 100) { wanted = $('fine').value / 100; settleAt = performance.now() + 250; } store.set('fine', $('fine').value);
   pace = $('pace').value / 100; store.set('pace', $('pace').value);
   froth = $('froth').value / 100; store.set('froth', $('froth').value);
   readouts();
@@ -1175,9 +1294,10 @@ function apply() {
   drop([['fill', 42]], 3);
   store.set('v', 3);
 }
-$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 50); $('thick').value = store.get('thick', 0); $('froth').value = store.get('froth', 100); $('pace').value = store.get('pace', 100); apply();
-$('hue').oninput = $('fill').oninput = $('thick').oninput = $('froth').oninput = $('pace').oninput = () => { apply(); wake(); };
-$('reset').onclick = () => { for (const id of ['hue', 'fill', 'thick', 'froth', 'pace']) $(id).value = $(id).defaultValue; apply(); wake(); };
+$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 50); $('thick').value = store.get('thick', 0); $('froth').value = store.get('froth', 100); $('pace').value = store.get('pace', 100); $('zoom').value = store.get('zoom', 0); $('fine').value = store.get('fine', 100);
+quality = wanted = $('fine').value / 100; apply();
+$('hue').oninput = $('fill').oninput = $('thick').oninput = $('froth').oninput = $('pace').oninput = $('fine').oninput = () => { apply(); wake(); };
+$('reset').onclick = () => { for (const id of ['hue', 'fill', 'thick', 'froth', 'pace', 'fine']) $(id).value = $(id).defaultValue; apply(); wake(); };
 $('go').onclick = askMotion;
 const label = () => { $('rock').textContent = playing ? 'Stop rocking' : 'Rock by itself'; $('rock').setAttribute('aria-pressed', playing); };
 $('rock').onclick = () => { playing = !playing; label(); };
@@ -1218,7 +1338,7 @@ addEventListener('keyup', e => { keys[e.key] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'tilt') stayAwake(); });
 canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-canvas.addEventListener('webglcontextrestored', () => { A = B = B2 = C = C2 = S = null; initGL(); targets(); });
+canvas.addEventListener('webglcontextrestored', () => { A = B = B2 = C = C2 = S = clothTex = null; air.on = false; initGL(); targets(); });
 
 label(); wake();
 // First visit: show that the liquid and the toys can be touched. Goes on the first touch, or by itself.
