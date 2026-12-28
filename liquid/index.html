@@ -15,7 +15,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
-#bar,#panel,#tray,#tank,#about,#msg,#show{position:absolute;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
+#bar,#panel,#tray,#tank,#about,#msg,#show{position:absolute;background:var(--panel);--veil:color-mix(in srgb,var(--panel) 62%,transparent);box-shadow:0 4px 18px #0a1a4a38}
 /* one toolbar: along the bottom, or down the right side when the window is short and wide */
 #bar{left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 16px);transition:opacity .3s,visibility .3s}
 #bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:0 7px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.2}
@@ -34,7 +34,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #corner{position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));display:grid;gap:8px;transition:opacity .3s}
 #corner button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
 .idle #corner{opacity:.72}
-#msg{left:calc(50% - 28px);top:calc(14px + var(--t));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 88px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#msg{left:50%;top:25%;transform:translate(-50%,-50%);background:var(--veil);width:max-content;max-width:min(440px,calc(100% - 32px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
 #panel,#tray,#tank,#about{left:50%;bottom:calc(80px + var(--b));transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px - var(--t) - var(--b));overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
 #panel header,#tray header,#tank header,#about header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-weight:700;margin-right:-10px}
 #close,#shut,#shut2,#shut3{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
@@ -59,14 +59,15 @@ dt{opacity:.75}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric
   #bar{left:calc(10px + var(--l));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none}
   #bar button{height:min(52px,calc((100vh - 34px)/5));min-height:44px}
   #panel,#tray,#tank,#about{left:calc(118px + var(--l));top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 130px - var(--l) - var(--r)));max-height:calc(100% - 20px)}
-  #msg{left:calc(50% + 21px);max-width:min(440px,calc(100% - 186px))}
   #show{right:auto;left:calc(14px + var(--l))}
 }
 @media(max-height:290px){#bar button span{display:none}}
+@media(max-height:620px){#msg{max-width:min(440px,calc(100% - 136px))}}
+@media(max-height:460px) and (min-aspect-ratio:1/1){#msg{max-width:min(440px,calc(100% - 236px))}}
 @media(prefers-reduced-motion:reduce){#bar,#show,#corner{transition:none}}
 #hint{position:absolute;inset:0;pointer-events:none;transition:opacity .4s}
 #hint.gone{opacity:0}
-#hint p{position:absolute;left:50%;top:calc(66% + 34px);transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100% - 32px));margin:0;padding:9px 16px;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#hint p{position:absolute;left:50%;top:calc(66% + 34px);transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100% - 32px));margin:0;padding:9px 16px;border-radius:16px;background:color-mix(in srgb,var(--panel) 62%,transparent);box-shadow:0 4px 18px #0a1a4a38;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
 #hint svg{position:absolute;left:calc(50% - 22px);top:calc(66% - 26px);width:44px;height:44px;fill:#fff;stroke:#10204a;stroke-width:1.5;filter:drop-shadow(0 2px 5px #0006);animation:swish 2.4s ease-in-out infinite}
 #hint span{white-space:nowrap}
 #ring{position:absolute;left:-36px;top:-36px;width:72px;height:72px}
@@ -94,7 +95,7 @@ dt{opacity:.75}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric
     <header>Options<button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <label for="hue">Colour<input id="hue" type="range" min="0" max="359" value="212"><output for="hue"><i></i></output></label>
     <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="50"><output for="fill"></output></label>
-    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="0"><output for="thick"></output></label>
+    <label for="thick">Thickness<input id="thick" type="range" min="0" max="100" value="50"><output for="thick"></output></label>
     <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="100"><output for="froth"></output></label>
     <label for="pace">Rocking<input id="pace" type="range" min="20" max="200" step="5" value="100"><output for="pace"></output></label>
     <label for="fine">Quality<input id="fine" type="range" min="50" max="250" step="25" value="100"><output for="fine"></output></label>
@@ -528,6 +529,7 @@ const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, powerPre
 let sayTimer;
 const say = (t, ms = 9000) => {
   $('msg').textContent = t; $('msg').hidden = !t; clearTimeout(sayTimer); wake();
+  $('msg').style.top = t ? `max(25%, ${Math.ceil($('msg').offsetHeight / 2) + 10}px)` : '';      // a long one on a short screen stays fully in view
   if (t) sayTimer = setTimeout(() => { $('msg').hidden = true; }, ms);
 };
 let S, art, beachTex, progs, buf, pts = new Float32Array(MAXP * 4), bpts = new Float32Array(MAXB * 4), A, B, B2, C, C2, float16, bbuf, vidTex, vidTime = -1, stream = null, mirror = false;
@@ -1302,9 +1304,10 @@ function apply() {
   const v = store.get('v', 0), drop = (list, before) => { if (v < before) for (const [k, old] of list) try { if (store.get(k, -1) === old) localStorage.removeItem('tank-' + k); } catch { } };
   drop([['thick', 25], ['froth', 55], ['boat', 0], ['swim', 0], ['mix', 31], ['shoal', 6]], 2);
   drop([['fill', 42]], 3);
-  store.set('v', 3);
+  drop([['thick', 0]], 4);
+  store.set('v', 4);
 }
-$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 50); $('thick').value = store.get('thick', 0); $('froth').value = store.get('froth', 100); $('pace').value = store.get('pace', 100); $('zoom').value = store.get('zoom', 0); $('fine').value = store.get('fine', 100);
+$('hue').value = store.get('hue', 212); $('fill').value = store.get('fill', 50); $('thick').value = store.get('thick', 50); $('froth').value = store.get('froth', 100); $('pace').value = store.get('pace', 100); $('zoom').value = store.get('zoom', 0); $('fine').value = store.get('fine', 100);
 quality = wanted = $('fine').value / 100; apply();
 $('hue').oninput = $('fill').oninput = $('thick').oninput = $('froth').oninput = $('pace').oninput = $('fine').oninput = () => { apply(); wake(); };
 $('reset').onclick = () => { for (const id of ['hue', 'fill', 'thick', 'froth', 'pace', 'fine']) $(id).value = $(id).defaultValue; apply(); wake(); };
