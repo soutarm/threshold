@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blue liquid desk toy</title>
-<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship, tug, rubber ducky, pirate ship or speedboat) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. A red plane tows a banner with a greeting for the time of day, and a wave rolls from end to end as the tank rocks. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
+<meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (rubber boat, row boat, yacht, battleship, tug, rubber ducky, pirate ship or speedboat) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. A red plane tows a banner with a greeting for the time of day, and the tank rocks gently by itself. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);color-scheme:light dark;--bg:#a3dcfb;--ink:light-dark(#10204a,#eaf1ff);--panel:light-dark(#fffaf5,#141b30);--blue:light-dark(#0b4fe0,#58b4ff);--on:light-dark(#fff,#06122c)}
@@ -15,7 +15,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
-#bar,#panel,#tray,#tank,#msg,#show,#full{position:absolute;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
+#bar,#panel,#tray,#tank,#about,#msg,#show{position:absolute;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
 /* one toolbar: along the bottom, or down the right side when the window is short and wide */
 #bar{left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 16px);transition:opacity .3s,visibility .3s}
 #bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:0 7px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.2}
@@ -31,12 +31,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .idle #bar{opacity:0;visibility:hidden}
 #show{right:calc(14px + var(--r));bottom:calc(14px + var(--b));width:48px;height:48px;border-radius:24px;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .idle #show{opacity:.72;visibility:visible}
-#full{right:calc(14px + var(--r));top:calc(14px + var(--t));width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:opacity .3s}
-.idle #full{opacity:.72}
+#corner{position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));display:grid;gap:8px;transition:opacity .3s}
+#corner button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38}
+.idle #corner{opacity:.72}
 #msg{left:calc(50% - 28px);top:calc(14px + var(--t));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 88px));margin:0;padding:9px 16px;border-radius:16px;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
-#panel,#tray,#tank{left:50%;bottom:calc(80px + var(--b));transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px - var(--t) - var(--b));overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
-#panel header,#tray header,#tank header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-weight:700;margin-right:-10px}
-#close,#shut,#shut2{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+#panel,#tray,#tank,#about{left:50%;bottom:calc(80px + var(--b));transform:translateX(-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 144px - var(--t) - var(--b));overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:4px 16px 12px}
+#panel header,#tray header,#tank header,#about header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-weight:700;margin-right:-10px}
+#close,#shut,#shut2,#shut3{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
 label{display:grid;grid-template-columns:78px minmax(0,1fr) 42px;gap:8px;align-items:center;min-height:44px;font-size:15px}
 output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
@@ -52,18 +53,17 @@ output i{display:inline-block;width:22px;height:22px;border-radius:11px;vertical
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 claude-share:not(:defined){display:none}
 #more button{flex:1 1 auto;min-height:44px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-summary{min-height:44px;display:flex;align-items:center;font-size:14px;cursor:pointer}
-summary::before{content:"+";width:18px;font-weight:700}details[open] summary::before{content:"\2212"}
-#diag{margin:0;font-size:13px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:4px 0 6px;font-size:15px}
+dt{opacity:.75}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-height:460px) and (min-aspect-ratio:1/1){
   #bar{left:calc(10px + var(--l));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none}
   #bar button{height:min(52px,calc((100vh - 34px)/5));min-height:44px}
-  #panel,#tray,#tank{left:calc(118px + var(--l));top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 130px - var(--l) - var(--r)));max-height:calc(100% - 20px)}
+  #panel,#tray,#tank,#about{left:calc(118px + var(--l));top:10px;bottom:auto;transform:none;width:min(340px,calc(100% - 130px - var(--l) - var(--r)));max-height:calc(100% - 20px)}
   #msg{left:calc(50% + 21px);max-width:min(440px,calc(100% - 186px))}
   #show{right:auto;left:calc(14px + var(--l))}
 }
 @media(max-height:290px){#bar button span{display:none}}
-@media(prefers-reduced-motion:reduce){#bar,#show,#full{transition:none}}
+@media(prefers-reduced-motion:reduce){#bar,#show,#corner{transition:none}}
 #hint{position:absolute;inset:0;pointer-events:none;transition:opacity .4s}
 #hint.gone{opacity:0}
 #hint p{position:absolute;left:50%;top:calc(66% + 34px);transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100% - 32px));margin:0;padding:9px 16px;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px #0a1a4a38;font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
@@ -85,7 +85,10 @@ summary::before{content:"+";width:18px;font-weight:700}details[open] summary::be
   <p role="status"></p>
 </div>
 <div id="dock">
-  <button id="full" aria-label="Enter full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></svg></button>
+  <div id="corner">
+    <button id="full" aria-label="Enter full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></svg></button>
+    <button id="info" aria-label="Sensor details" title="Sensor details" aria-expanded="false" aria-controls="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></svg></button>
+  </div>
   <p id="msg" role="status" hidden></p>
   <section id="panel" aria-label="Options" hidden>
     <header>Options<button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -97,7 +100,6 @@ summary::before{content:"+";width:18px;font-weight:700}details[open] summary::be
     <label for="fine">Quality<input id="fine" type="range" min="50" max="250" step="25" value="100"><output for="fine"></output></label>
     <label for="zoom" id="zoomrow" hidden>Camera<input id="zoom" type="range" min="0" max="100" value="0"><output for="zoom"></output></label>
     <div id="more"><button id="lens" hidden>Switch lens</button><button id="rock" aria-pressed="true">Stop rocking</button><button id="reset">Reset</button><claude-share></claude-share></div>
-    <details id="sense"><summary>Sensor details</summary><p id="diag"></p></details>
   </section>
   <section id="tray" aria-label="Choose a boat" hidden>
     <header>Boat<button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -107,6 +109,10 @@ summary::before{content:"+";width:18px;font-weight:700}details[open] summary::be
     <header>Fish<button id="shut2" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div id="kinds" role="group" aria-label="Varieties"></div>
     <label for="shoal">How many<input id="shoal" type="range" min="0" max="12" value="1"><output for="shoal"></output></label>
+  </section>
+  <section id="about" aria-label="Sensor details" hidden>
+    <header>Sensor details<button id="shut3" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <dl id="diag"></dl>
   </section>
   <div id="bar" role="toolbar" aria-label="Controls">
     <button id="go" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9c-.9 2-.9 4 0 6M21 9c.9 2 .9 4 0 6"/></svg><span>Tilt</span></button>
@@ -256,7 +262,7 @@ function fromGrid(f, f0, w, q, ox, oy, keep) {
   }
 }
 function step(dt, gx, gy) {
-  const top = VMAX * R, drag = 1 - (.35 * Math.sqrt(soft) + 1.7 * calm) * dt;
+  const top = VMAX * R, drag = 1 - (.35 + 1.7 * calm) * dt;
   for (let k = 0; k < count; k++) {
     vx[k] = clamp((vx[k] + gx * dt) * drag, -top, top);
     vy[k] = clamp((vy[k] + gy * dt) * drag, -top, top);
@@ -1118,12 +1124,12 @@ async function startCam(id) {
   }
 }
 const press = (id, on) => $(id).setAttribute('aria-pressed', on);
-const SHEETS = {panel: 'set', tray: 'boat', tank: 'fish'};       // sheet: the button that opens it
+const SHEETS = {panel: 'set', tray: 'boat', tank: 'fish', about: 'info'};       // sheet: the button that opens it
 const openSheet = () => Object.keys(SHEETS).find(k => !$(k).hidden);
 function sheet(name) {                        // show one sheet, or none
   for (const k in SHEETS) { $(k).hidden = k !== name; $(SHEETS[k]).setAttribute('aria-expanded', k === name); }
   if (name) { $('msg').hidden = true; endHint(); }
-  if (name === 'panel') report();
+  if (name === 'about') report();
   wake();
 }
 const shut = () => { const k = openSheet(); sheet(); if (k) $(SHEETS[k]).focus({preventScroll: true}); };
@@ -1143,7 +1149,8 @@ function fillTray() {
   [...$('pick').children].forEach((e, i) => { e.onclick = () => { setBoat(i < FLEET.length ? i : -1); wake(); }; });
 }
 $('boat').onclick = () => { const open = $('tray').hidden; if (open && !boat) setBoat(style); sheet(open && 'tray'); };
-$('close').onclick = $('shut').onclick = $('shut2').onclick = shut;
+$('close').onclick = $('shut').onclick = $('shut2').onclick = $('shut3').onclick = shut;
+$('info').onclick = () => sheet($('about').hidden && 'about');
 function setShoal(n) {
   stock(n); $('shoal').value = n; press('fish', n > 0);
   store.set('swim', n > 0 ? 1 : 0); if (n) store.set('shoal', n);
@@ -1173,9 +1180,22 @@ addEventListener('pagehide', stopCam);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stream) video.play().catch(() => { }); });
 
 function report() {
-  $('diag').textContent = `Sensors: ${mode === 'tilt' ? `on, x ${pull.x.toFixed(2)} y ${pull.y.toFixed(2)}` : 'off'}. Page permission: ${allow.motion || 'not needed'}. Browser: ${asked}${sensorError ? ', ' + sensorError : ''}. ${hosted ? 'Embedded' : 'Standalone'}, ${iOS ? 'iOS' : phone ? 'Android or other phone' : 'computer'}. Readings: ${heard}${empty ? `, ${empty} empty` : ''}. Screen angle: ${turn}.`;
+  const rows = [
+    ['Tilt', mode === 'tilt' ? 'On' : 'Off'],
+    ['Sideways pull', mode === 'tilt' ? pull.x.toFixed(2) + ' g' : 'None'],
+    ['Upright pull', mode === 'tilt' ? (-pull.y).toFixed(2) + ' g' : 'None'],
+    ['Readings', heard ? heard.toLocaleString() + (empty ? `, ${empty.toLocaleString()} empty` : '') : 'None yet'],
+    ['Page permission', allow.motion || 'Not needed'],
+    ['Browser permission', asked.replace(/Error$/, '').replace(/([a-z])([A-Z])/g, '$1 $2')],
+    ['Sensor error', mode === 'tilt' || !sensorError ? 'None' : sensorError.replace(/Error$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()],
+    ['Screen angle', turn + '\u00b0'],
+    ['Page', hosted ? 'Embedded' : 'Standalone'],
+    ['Device', iOS ? 'iPhone or iPad' : phone ? 'Android or other phone' : 'Computer']];
+  const box = $('diag');
+  if (!box.children.length) for (const [name] of rows) box.append(Object.assign(document.createElement('dt'), {textContent: name}), document.createElement('dd'));
+  rows.forEach(([, value], i) => { const t = String(value); box.children[i * 2 + 1].textContent = t[0].toUpperCase() + t.slice(1); });
 }
-setInterval(() => { if (!$('panel').hidden && $('sense').open) report(); }, 250);
+setInterval(() => { if (!$('about').hidden) report(); }, 250);
 
 let lock = null;
 async function stayAwake() { try { lock = await navigator.wakeLock.request('screen'); } catch { } }
@@ -1199,20 +1219,13 @@ function fit() {
   if (count) reshape(w, h, quarter); else { shape(w, h); seed(level); }
   targets();
 }
-// A desktop wave tank holds two liquids of nearly equal weight, so gravity hardly tugs on the line between them
-// and one long wave takes about as long to cross as the tank takes to tip. In a wide window, rocking by itself,
-// the pull is softened to match: the even motion then feeds a single wave that rolls from end to end.
-const BEAT = 1.04, TUNE = 1;
-const natural = () => { const k = Math.PI / W, d = clamp(level, .25, .75) * H; return Math.sqrt(G * k * Math.tanh(k * d)); };   // the liquid's own rhythm
-const waving = () => mode !== 'tilt' && vw > vh * 1.2 && sway > .05;
-let soft = 1;
+// Slow and even in every window shape. The widest lean keeps the whole floor of the tank covered: a wide tank runs dry
+// at one end sooner, and rocking near the liquid's own rhythm piles it up further, so both rein it in.
+const BEAT = 1.04;
 function rockLimit() {
-  const depth = clamp(level, .35, .5) * H;
-  if (waving()) return Math.atan(2 * depth / W) * WIDE;
-  const w = BEAT * pace / natural();                     // tall window: a plain gentle rock that never bares the floor
-  return Math.min(.38, Math.atan(2 * depth / W) * .64 * Math.max(.3, 1 - w * w));
+  const depth = clamp(level, .35, .5) * H, k = Math.PI / W, own = Math.sqrt(G * k * Math.tanh(k * depth)), w = BEAT * pace / own;
+  return Math.min(.38, Math.atan(2 * depth / W) * .52 * Math.max(.3, 1 - w * w));
 }
-const WIDE = .065;
 let wanted = 1, settleAt = 0;     // quality changes wait until the slider rests
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1236,10 +1249,7 @@ function frame(now) {
   const move = Math.hypot(x - sx0, y - sy0), f = Math.min(1, dt * 5); sx0 += (x - sx0) * f; sy0 += (y - sy0) * f;
   still = move < .07 && !finger.on ? still + dt : 0;
   calm += ((still > .5 ? Math.min(1.8, vw / vh > 1 ? 1.8 : 1) : 0) - calm) * Math.min(1, dt * (still ? 1.5 : 10));
-  const roller = waving(), ease = roller ? Math.pow(BEAT * Math.max(pace, .5) / TUNE / natural(), 2) : 1;
-  soft += (Math.min(1, ease) - soft) * Math.min(1, dt * (mode === 'tilt' || finger.on ? 6 : 1.2));
-  if (roller) calm = 0;
-  grav.x = x * G * soft; grav.y = y * G * soft;
+  grav.x = x * G; grav.y = y * G;
   setFill(level, grav.x * R, grav.y * R);
   if (finger.on && !finger.boat) { stir(finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
 
